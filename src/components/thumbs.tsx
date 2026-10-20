@@ -492,12 +492,231 @@ function ThumbSO({ largo }: { largo?: boolean }) {
   );
 }
 
+function ThumbScheduleMasterLargo() {
+  const { t } = useLang();
+  return (
+    <svg viewBox={`0 0 ${FAIXA_W} ${FAIXA_H}`} style={{ width: "100%", height: "100%" }} preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="smGlowL" cx="0.4" cy="0.3" r="1">
+          <stop offset="0%" stopColor="#FFB454" stopOpacity="0.16" />
+          <stop offset="60%" stopColor="#818CF8" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#FFB454" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width={FAIXA_W} height={FAIXA_H} fill="#0F0F11" />
+      <rect width={FAIXA_W} height={FAIXA_H} fill="url(#smGlowL)" />
+      <rect x="8" y="5" width="304" height="48" rx="6" fill="#141417" stroke="#26262D" strokeWidth="0.8" />
+
+      {/* AI Chat Pill */}
+      <g transform="translate(16, 12)">
+        <rect x="0" y="0" width="86" height="34" rx="4" fill="#0F0F11" stroke="#FFB454" strokeWidth="0.8" />
+        <circle cx="8" cy="10" r="1.5" fill="#34D399">
+          <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite" />
+        </circle>
+        <text x="13" y="12.5" fontFamily="JetBrains Mono, monospace" fontSize="5" fill="#FFB454" fontWeight="700">✦ AI CORE</text>
+        <text x="7" y="21" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#E4E4E7">{t('"sem 6ª · tardes"', '"no Fri · eves"')}</text>
+        <rect x="7" y="26" width="72" height="2" rx="1" fill="#27272A" />
+        <rect x="7" y="26" width="68" height="2" rx="1" fill="#FFB454">
+          <animate attributeName="width" values="64;70;64" dur="2.8s" repeatCount="indefinite" />
+        </rect>
+      </g>
+
+      {/* Connector */}
+      <path d="M 106 29 H 118" stroke="#FFB454" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.8">
+        <animate attributeName="stroke-dashoffset" values="6;0" dur="1.2s" repeatCount="indefinite" />
+      </path>
+
+      {/* Grid */}
+      <g transform="translate(122, 10)">
+        <text x="12" y="7" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.5" fill="#71717A">{t("SEG", "MON")}</text>
+        <text x="36" y="7" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.5" fill="#71717A">{t("TER", "TUE")}</text>
+        <text x="60" y="7" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.5" fill="#71717A">{t("QUA", "WED")}</text>
+        <text x="84" y="7" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.5" fill="#71717A">{t("QUI", "THU")}</text>
+        <text x="108" y="7" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.5" fill="#34D399" fontWeight="700">{t("SEX", "FRI")}</text>
+
+        <rect x="2" y="11" width="20" height="12" rx="2" fill="#FFB454" />
+        <text x="12" y="19" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.5" fill="#141417" fontWeight="700">GPS</text>
+        <rect x="2" y="25" width="20" height="11" rx="2" fill="#38BDF8" />
+        <text x="12" y="32.5" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#0C2538" fontWeight="700">SO</text>
+
+        <rect x="26" y="11" width="20" height="12" rx="2" fill="#A78BFA" />
+        <text x="36" y="19" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.5" fill="#241344" fontWeight="700">PD</text>
+        <rect x="26" y="25" width="20" height="11" rx="2" fill="#F472B6" />
+        <text x="36" y="32.5" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#3A0F25" fontWeight="700">ES</text>
+
+        <rect x="50" y="11" width="20" height="12" rx="2" fill="#6EE7A8" />
+        <text x="60" y="19" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.5" fill="#0A3320" fontWeight="700">IA</text>
+        <rect x="50" y="25" width="20" height="11" rx="2" fill="#A78BFA" />
+        <text x="60" y="32.5" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#241344" fontWeight="700">PD</text>
+
+        <rect x="74" y="11" width="20" height="25" rx="2.5" fill="#FFB454">
+          <animate attributeName="fill-opacity" values="1;0.86;1" dur="2.4s" repeatCount="indefinite" />
+        </rect>
+        <text x="84" y="23" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.5" fill="#141417" fontWeight="700">GPS</text>
+        <text x="84" y="30" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.5" fill="#3A2810" fontWeight="600">LAB</text>
+
+        <rect x="98" y="11" width="20" height="25" rx="2.5" fill="rgba(52,211,153,0.06)" stroke="#34D399" strokeWidth="0.8" strokeDasharray="2.5 2">
+          <animate attributeName="stroke-opacity" values="0.75;0.25;0.75" dur="3s" repeatCount="indefinite" />
+        </rect>
+        <circle cx="108" cy="20" r="3" fill="rgba(52,211,153,0.18)" />
+        <text x="108" y="21.5" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#34D399">✓</text>
+        <text x="108" y="30" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.5" fill="#34D399" fontWeight="700">{t("LIVRE", "FREE")}</text>
+      </g>
+
+      {/* Badge */}
+      <g transform="translate(248, 14)">
+        <rect x="0" y="0" width="56" height="30" rx="4" fill="#0F0F11" stroke="#26262D" strokeWidth="0.8" />
+        <text x="28" y="11" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#34D399" fontWeight="700">{t("0 CONFLITOS", "0 CLASHES")}</text>
+        <text x="28" y="18.5" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.7" fill="#A1A1AA">score: 98.6%</text>
+        <text x="28" y="25" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.2" fill="#6B7280">OpenAPI 3.0</text>
+      </g>
+    </svg>
+  );
+}
+
+function ThumbScheduleMaster({ largo }: { largo?: boolean }) {
+  const { t } = useLang();
+  if (largo) return <ThumbScheduleMasterLargo />;
+  return (
+    <svg viewBox="0 0 180 160" style={{ width: "100%", height: "100%" }} preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="smGlowN" cx="0.4" cy="0.25" r="0.95">
+          <stop offset="0%" stopColor="#FFB454" stopOpacity="0.16" />
+          <stop offset="55%" stopColor="#818CF8" stopOpacity="0.07" />
+          <stop offset="100%" stopColor="#FFB454" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      <rect width="180" height="160" fill="#0F0F11" />
+      <rect width="180" height="160" fill="url(#smGlowN)" />
+
+      <rect x="11" y="9" width="158" height="142" rx="8" fill="#141417" stroke="#26262D" strokeWidth="1" />
+
+      <circle cx="21" cy="19.5" r="2.2" fill="#3A3A42" />
+      <circle cx="27.5" cy="19.5" r="2.2" fill="#3A3A42" />
+      <circle cx="34" cy="19.5" r="2.2" fill="#3A3A42" />
+
+      <rect x="42" y="14.5" width="82" height="10.5" rx="5.25" fill="#0F0F11" stroke="#1F1F24" strokeWidth="0.8" />
+      <circle cx="49" cy="19.7" r="1.8" fill="#FFB454" />
+      <text x="54" y="23" fontFamily="JetBrains Mono, monospace" fontSize="5.2" fill="#A1A1AA" letterSpacing="0.02em">schedulemaster</text>
+
+      <rect x="129" y="14.5" width="34" height="10.5" rx="3.5" fill="rgba(255,180,84,0.12)" stroke="#FFB454" strokeWidth="0.7" />
+      <circle cx="134.5" cy="19.7" r="1.4" fill="#34D399">
+        <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite" />
+      </circle>
+      <text x="146.5" y="22.5" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.7" fill="#FFB454" fontWeight="600">✦ AI</text>
+
+      <line x1="11" y1="27.5" x2="169" y2="27.5" stroke="#1F1F24" strokeWidth="0.8" />
+      <line x1="72" y1="27.5" x2="72" y2="151" stroke="#1F1F24" strokeWidth="0.8" />
+
+      {/* Painel Esquerdo */}
+      <rect x="15" y="33" width="53" height="23" rx="4" fill="#0F0F11" stroke="#2A2A33" strokeWidth="0.8" />
+      <text x="19" y="41" fontFamily="JetBrains Mono, monospace" fontSize="4" fill="#71717A">{t("preferências:", "preferences:")}</text>
+      <text x="19" y="49.5" fontFamily="JetBrains Mono, monospace" fontSize="4.4" fill="#F4F4F5">{t('"sem 6ª · tardes"', '"no Fri · eves"')}</text>
+      <rect x="63" y="44.5" width="1.2" height="6" fill="#FFB454">
+        <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" />
+      </rect>
+
+      <path d="M 41.5 56 V 63" stroke="#FFB454" strokeWidth="1.2" strokeDasharray="2 2" opacity="0.85">
+        <animate attributeName="stroke-dashoffset" values="4;0" dur="1.2s" repeatCount="indefinite" />
+      </path>
+
+      <rect x="15" y="63" width="53" height="48" rx="4" fill="#171511" stroke="#FFB454" strokeWidth="0.8" />
+      <text x="19" y="73.5" fontFamily="JetBrains Mono, monospace" fontSize="4.8" fill="#FFB454" fontWeight="700">{t("✦ 0 Conflitos", "✦ 0 Clashes")}</text>
+      <text x="19" y="81.5" fontFamily="JetBrains Mono, monospace" fontSize="4" fill="#D4D4D8">{t("14 horários válidos", "14 valid schedules")}</text>
+
+      <rect x="19" y="86" width="45" height="2.8" rx="1.4" fill="#27272A" />
+      <rect x="19" y="86" width="43" height="2.8" rx="1.4" fill="#FFB454">
+        <animate attributeName="width" values="41;44;41" dur="3s" repeatCount="indefinite" />
+      </rect>
+
+      <text x="19" y="96.5" fontFamily="JetBrains Mono, monospace" fontSize="3.9" fill="#34D399" fontWeight="600">{t("✓ 6ª feira livre", "✓ Friday free")}</text>
+      <text x="19" y="104.5" fontFamily="JetBrains Mono, monospace" fontSize="3.7" fill="#A1A1AA">{t("score: 98.6% · ótimo", "score: 98.6% · optimal")}</text>
+
+      <rect x="15" y="116.5" width="53" height="15.5" rx="3.5" fill="#0F0F11" stroke="#26262D" strokeWidth="0.8" />
+      <circle cx="20.5" cy="124.2" r="1.3" fill="#818CF8" />
+      <text x="24.5" y="126.5" fontFamily="JetBrains Mono, monospace" fontSize="3.8" fill="#71717A">OpenAPI 3.0 · JWT</text>
+      <text x="19" y="141" fontFamily="JetBrains Mono, monospace" fontSize="3.7" fill="#52525B">{t("lock otimista v.2", "optimistic lock v.2")}</text>
+
+      {/* Painel Direito */}
+      <text x="88" y="36" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#71717A">{t("SEG", "MON")}</text>
+      <text x="104.5" y="36" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#71717A">{t("TER", "TUE")}</text>
+      <text x="121" y="36" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#71717A">{t("QUA", "WED")}</text>
+      <text x="137.5" y="36" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#71717A">{t("QUI", "THU")}</text>
+      <text x="155" y="36" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.2" fill="#34D399" fontWeight="700">{t("SEX", "FRI")}</text>
+
+      <text x="79" y="49" textAnchor="end" fontFamily="JetBrains Mono, monospace" fontSize="3.2" fill="#6B7280">9h</text>
+      <text x="79" y="73" textAnchor="end" fontFamily="JetBrains Mono, monospace" fontSize="3.2" fill="#6B7280">11h</text>
+      <text x="79" y="97" textAnchor="end" fontFamily="JetBrains Mono, monospace" fontSize="3.2" fill="#6B7280">14h</text>
+      <text x="79" y="121" textAnchor="end" fontFamily="JetBrains Mono, monospace" fontSize="3.2" fill="#6B7280">16h</text>
+
+      <g fill="#101014" stroke="#1D1D23" strokeWidth="0.5">
+        <rect x="81.5" y="40" width="13" height="21" rx="2" />
+        <rect x="98" y="40" width="13" height="21" rx="2" />
+        <rect x="114.5" y="40" width="13" height="21" rx="2" />
+        <rect x="131" y="40" width="13" height="21" rx="2" />
+        <rect x="81.5" y="64" width="13" height="21" rx="2" />
+        <rect x="98" y="64" width="13" height="21" rx="2" />
+        <rect x="114.5" y="64" width="13" height="21" rx="2" />
+        <rect x="131" y="64" width="13" height="21" rx="2" />
+        <rect x="81.5" y="88" width="13" height="21" rx="2" />
+        <rect x="98" y="88" width="13" height="21" rx="2" />
+        <rect x="114.5" y="88" width="13" height="21" rx="2" />
+        <rect x="131" y="88" width="13" height="21" rx="2" />
+        <rect x="81.5" y="112" width="13" height="21" rx="2" />
+        <rect x="98" y="112" width="13" height="21" rx="2" />
+        <rect x="114.5" y="112" width="13" height="21" rx="2" />
+        <rect x="131" y="112" width="13" height="21" rx="2" />
+      </g>
+
+      <rect x="81.5" y="40" width="13" height="21" rx="2.5" fill="#FFB454" />
+      <text x="88" y="50" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.3" fill="#141417" fontWeight="700">GPS</text>
+      <text x="88" y="56" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.1" fill="#3A2810">T1</text>
+
+      <rect x="81.5" y="88" width="13" height="21" rx="2.5" fill="#38BDF8" />
+      <text x="88" y="98" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.3" fill="#0C2538" fontWeight="700">SO</text>
+      <text x="88" y="104" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.1" fill="#0C2538">PL</text>
+
+      <rect x="98" y="64" width="13" height="21" rx="2.5" fill="#A78BFA" />
+      <text x="104.5" y="74" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.3" fill="#241344" fontWeight="700">PD</text>
+      <text x="104.5" y="80" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.1" fill="#241344">TP</text>
+
+      <rect x="98" y="112" width="13" height="21" rx="2.5" fill="#F472B6" />
+      <text x="104.5" y="122" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.3" fill="#3A0F25" fontWeight="700">ES</text>
+      <text x="104.5" y="128" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.1" fill="#3A0F25">T1</text>
+
+      <rect x="114.5" y="40" width="13" height="21" rx="2.5" fill="#6EE7A8" />
+      <text x="121" y="50" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.3" fill="#0A3320" fontWeight="700">IA</text>
+      <text x="121" y="56" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.1" fill="#0A3320">T1</text>
+
+      <rect x="114.5" y="88" width="13" height="21" rx="2.5" fill="#A78BFA" />
+      <text x="121" y="98" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.3" fill="#241344" fontWeight="700">PD</text>
+      <text x="121" y="104" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.1" fill="#241344">PL</text>
+
+      <rect x="131" y="64" width="13" height="45" rx="2.5" fill="#FFB454">
+        <animate attributeName="fill-opacity" values="1;0.86;1" dur="2.4s" repeatCount="indefinite" />
+      </rect>
+      <text x="137.5" y="84" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="4.3" fill="#141417" fontWeight="700">GPS</text>
+      <text x="137.5" y="91" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.2" fill="#3A2810" fontWeight="600">LAB</text>
+
+      <rect x="147.5" y="40" width="15" height="93" rx="3" fill="rgba(52,211,153,0.06)" stroke="#34D399" strokeWidth="0.8" strokeDasharray="3 2">
+        <animate attributeName="stroke-opacity" values="0.75;0.25;0.75" dur="3s" repeatCount="indefinite" />
+      </rect>
+      <circle cx="155" cy="79" r="4.2" fill="rgba(52,211,153,0.18)" />
+      <text x="155" y="80.8" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="5" fill="#34D399">✓</text>
+      <rect x="149" y="88" width="12" height="6.5" rx="2" fill="#141417" />
+      <text x="155" y="92.8" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="3.3" fill="#34D399" font-weight="700" letterSpacing="0.04em">{t("LIVRE", "FREE")}</text>
+    </svg>
+  );
+}
+
 export const THUMBS: Record<string, FC<{ largo?: boolean }>> = {
   "4inline": Thumb4inline,
   deepsea: ThumbDeepSea,
   portfolio: ThumbPortfolio,
   bitquest: ThumbBitQuest,
   tpso: ThumbSO,
+  schedulemaster: ThumbScheduleMaster,
 };
 
 export function ProjectThumb({ id, image, alt, largo }: { id: string; image?: string | null; alt?: string; largo?: boolean }) {
