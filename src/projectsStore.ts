@@ -63,7 +63,11 @@ export async function uploadThumb(file: File, slug: string): Promise<string> {
   if (!supabase) throw new Error("upload requer Supabase configurado");
   const ext = (file.name.split(".").pop() || "png").toLowerCase();
   const path = `${slug}-${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from("thumbs").upload(path, file, { upsert: true });
+  const contentType = ext === "svg" ? "image/svg+xml" : file.type || undefined;
+  const { error } = await supabase.storage.from("thumbs").upload(path, file, {
+    upsert: true,
+    contentType,
+  });
   if (error) throw error;
   return supabase.storage.from("thumbs").getPublicUrl(path).data.publicUrl;
 }

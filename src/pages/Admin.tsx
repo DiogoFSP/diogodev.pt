@@ -970,8 +970,9 @@ function EditView({ project, onSave, onCancel, isNew }: { project: Project | nul
       const url = await uploadThumb(file, slugAtual());
       update("image", url);
       return true;
-    } catch {
-      setImgError("Não foi possível carregar — confirmar a migração de imagens no Supabase.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setImgError(`Não foi possível carregar: ${msg}`);
       return false;
     } finally {
       setUploading(false);
