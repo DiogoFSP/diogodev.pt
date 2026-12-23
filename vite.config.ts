@@ -61,11 +61,16 @@ function csp(supabaseUrl: string | undefined): Plugin {
 export default defineConfig(({ mode }) => ({
   base: '/',
   test: {
+    setupFiles: ['src/testes/ambiente.ts'],
+    testTimeout: 20000,
+    // os testes nunca falam com a base de dados real, mesmo que exista um .env
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/testes/**', 'src/**/*.test.{ts,tsx}'],
       reporter: ['text-summary', 'json-summary'],
       // pouco abaixo do valor atual: só falha se a cobertura descer
-      thresholds: { statements: 17, branches: 15, functions: 14, lines: 17 },
+      thresholds: { statements: 95, branches: 90, functions: 94, lines: 95 },
     },
   },
   plugins: [react(), csp(loadEnv(mode, process.cwd()).VITE_SUPABASE_URL), spa404()],

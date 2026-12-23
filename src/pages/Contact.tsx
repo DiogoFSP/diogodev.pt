@@ -178,7 +178,7 @@ export default function Contact() {
     setError(null);
   };
 
-  if (sent) return <ContactSuccess name={form.name} onAnother={reset} />;
+  if (sent) return <ContactSuccess name={form.name.trim()} onAnother={reset} />;
 
   const charsLeft = 500 - form.message.length;
 
