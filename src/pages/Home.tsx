@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import CvButton from "../components/CvButton";
 import Editavel from "../components/Editavel";
 import Footer from "../components/Footer";
@@ -8,6 +8,7 @@ import SmartLink from "../components/SmartLink";
 import { ProjectThumb } from "../components/thumbs";
 import { type Project } from "../data";
 import { useEdicao } from "../edicao";
+import { paginar, paginaValida } from "../paginas";
 import { useProjects } from "../projectsStore";
 import { useLang } from "../lang";
 import { useTitulo } from "../seo";
@@ -298,6 +299,38 @@ function QuickLink({ href, icon, label, hover, delay = 0 }: { href: string; icon
   );
 }
 
+// ---------- Paginação ----------
+
+function Paginacao({ atual, total }: { atual: number; total: number }) {
+  const { t } = useLang();
+  const destino = (n: number) => ({ search: n === 1 ? "" : `?pagina=${n}`, hash: "#work" });
+  return (
+    <nav className="paginacao mono" aria-label={t("páginas de projetos", "project pages")}>
+      {atual > 1 && (
+        <Link className="btn btn-icon" to={destino(atual - 1)} aria-label={t("página anterior", "previous page")}>
+          <Icon name="chevronLeft" size={16} />
+        </Link>
+      )}
+      {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
+        <Link
+          key={n}
+          className={`btn btn-icon${n === atual ? " btn-primary" : ""}`}
+          to={destino(n)}
+          aria-label={t("página {n}", "page {n}").replace("{n}", String(n))}
+          aria-current={n === atual ? "page" : undefined}
+        >
+          {n}
+        </Link>
+      ))}
+      {atual < total && (
+        <Link className="btn btn-icon" to={destino(atual + 1)} aria-label={t("página seguinte", "next page")}>
+          <Icon name="chevronRight" size={16} />
+        </Link>
+      )}
+    </nav>
+  );
+}
+
 // ---------- Sobre ----------
 
 function AboutStrip() {
@@ -344,18 +377,32 @@ export default function Home() {
   useTitulo(null);
   const { projects: all } = useProjects();
   const projects = all.filter((p) => p.status !== "hidden");
+  const [parametros] = useSearchParams();
+  const paginas = paginar(projects);
+  const pedida = parametros.get("pagina");
+  const pagina = paginaValida(pedida, paginas.length);
+
+  // ao mudar de página volta ao início da grelha (o endereço pode já estar em #work)
+  const anterior = useRef(pedida);
+  const trabalhos = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (anterior.current === pedida) return;
+    anterior.current = pedida;
+    trabalhos.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [pedida]);
 
   return (
     <main>
       <Hero />
-      <div id="work" style={{ scrollMarginTop: 80 }}>
+      <div id="work" ref={trabalhos} style={{ scrollMarginTop: 80 }}>
         <ProjectsHeader count={projects.length} />
         <div className="container">
           <div className="projects-grid" style={{ "--cols": projects.length < 3 ? 2 : 3 } as React.CSSProperties}>
-            {projects.map((p) => (
+            {paginas[pagina - 1].map((p) => (
               <BentoCard key={p.id} project={p} size={p.featured} />
             ))}
           </div>
+          {paginas.length > 1 && <Paginacao atual={pagina} total={paginas.length} />}
         </div>
       </div>
       <AboutStrip />

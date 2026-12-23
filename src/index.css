@@ -227,6 +227,8 @@ html, body { transition: background var(--t-mid) var(--ease-out), color var(--t-
   grid-auto-rows: 1fr;
   gap: 16px;
 }
+.paginacao { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 32px; }
+.paginacao .btn { width: 40px; height: 40px; text-decoration: none; }
 .about-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px; }
 .project-hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: stretch; }
 /* mesmo racio das miniaturas (180x160), para nunca as cortar */

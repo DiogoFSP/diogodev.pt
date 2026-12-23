@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { criarSupabase } from "../testes/falsoSupabase";
-import { abrir, comSupabase, endereco, lista } from "../testes/montar";
+import { abrir, comSupabase, endereco, lista, projeto } from "../testes/montar";
 
 const bd = (extra = {}) => criarSupabase({ projects: lista(), ...extra });
 const titulo = (nome: string | RegExp) => screen.findByRole("heading", { level: 1, name: nome });
@@ -41,6 +41,44 @@ describe("página inicial", () => {
     fireEvent.mouseLeave(cartao);
     fireEvent.click(within(cartao).getByRole("link", { name: "ver Projeto guia a funcionar" }));
     expect(await titulo(/Como executar/)).toBeVisible();
+  });
+});
+
+describe("páginas de projetos", () => {
+  const muitos = () => Array.from({ length: 10 }, (_, i) => projeto({ id: `p${i + 1}`, featured: "tall", position: i }));
+  const cartoes = () => screen.getAllByRole("article").length;
+
+  it("com poucos projetos não há paginação", async () => {
+    await abrir("/", bd().cliente);
+    await screen.findByRole("link", { name: "Projeto guia" });
+    expect(screen.queryByRole("navigation", { name: "páginas de projetos" })).toBeNull();
+  });
+
+  it("mostra 6 altos por página e o contador conta todos", async () => {
+    await abrir("/", bd({ projects: muitos() }).cliente);
+    const nav = await screen.findByRole("navigation", { name: "páginas de projetos" });
+    expect(cartoes()).toBe(6);
+    expect(screen.getByText(/10 projetos/)).toBeVisible();
+    expect(within(nav).queryByRole("link", { name: "página anterior" })).toBeNull();
+
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+    fireEvent.click(within(nav).getByRole("link", { name: "página seguinte" }));
+    expect(cartoes()).toBe(4);
+    expect(screen.getByRole("link", { name: "Projeto p7" })).toBeVisible();
+    expect(within(nav).getByRole("link", { name: "página 2" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).queryByRole("link", { name: "página seguinte" })).toBeNull();
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+    fireEvent.click(within(nav).getByRole("link", { name: "página anterior" }));
+    expect(cartoes()).toBe(6);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it("abre diretamente na página do endereço", async () => {
+    await abrir("/?pagina=2", bd({ projects: muitos() }).cliente);
+    expect(await screen.findByRole("link", { name: "Projeto p10" })).toBeVisible();
+    expect(cartoes()).toBe(4);
   });
 });
 
