@@ -7,7 +7,7 @@ export default function Logo({ size = 28 }: { size?: number }) {
         <path d="M9 21V11h4.2c2.9 0 5 2.2 5 5s-2.1 5-5 5H9z" fill="currentColor" />
         <circle cx="22" cy="11" r="1.5" fill="var(--accent)" />
       </svg>
-      <span>
+      <span className="logo-nome">
         diogodev<span style={{ color: "var(--fg-3)" }}>.pt</span>
       </span>
     </span>

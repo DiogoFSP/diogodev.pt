@@ -22,8 +22,8 @@ export function toLoc(p: LocPair): Localized {
   return en && en !== pt ? { pt, en } : pt;
 }
 
-export type DemoBlocoForm = { label: LocPair; cmd: LocPair };
-export type DemoPassoForm = { cor: string; titulo: LocPair; descricao: LocPair; blocos: DemoBlocoForm[]; minimoColuna?: number };
+type DemoBlocoForm = { label: LocPair; cmd: LocPair };
+type DemoPassoForm = { cor: string; titulo: LocPair; descricao: LocPair; blocos: DemoBlocoForm[]; minimoColuna?: number };
 export type DemoForm = {
   tipo: "nenhuma" | "embebido" | "guia";
   titulo: LocPair;
@@ -37,7 +37,7 @@ export type DemoForm = {
 
 export const BLOCO_VAZIO = (): DemoBlocoForm => ({ label: { pt: "", en: "" }, cmd: { pt: "", en: "" } });
 
-export const CORES_PASSO = ["#3498DB", "#27C93F", "#F39C12", "#9B59B6", "#E74C3C"];
+const CORES_PASSO = ["#3498DB", "#27C93F", "#F39C12", "#9B59B6", "#E74C3C"];
 
 export const PASSO_VAZIO = (i: number): DemoPassoForm => ({
   cor: CORES_PASSO[i % CORES_PASSO.length],

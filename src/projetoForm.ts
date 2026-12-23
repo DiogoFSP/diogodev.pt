@@ -48,7 +48,7 @@ export function toForm(project: Project | null, isNew: boolean) {
   };
 }
 
-export type ProjetoForm = ReturnType<typeof toForm>;
+type ProjetoForm = ReturnType<typeof toForm>;
 
 export const slugDoForm = (f: ProjetoForm) => slugify(f.slug) || slugify(f.title) || "projeto";
 

@@ -3,14 +3,14 @@ import type { Lang } from "./lang";
 // string única ou bilingue {pt, en}
 export type Localized = string | { pt: string; en: string };
 
-export type Metric = { label: Localized; value: Localized };
+type Metric = { label: Localized; value: Localized };
 
-export type StoryStep = { kind: Localized; title: Localized; body: Localized };
+type StoryStep = { kind: Localized; title: Localized; body: Localized };
 
-export type BuildPoint = { title: Localized; body: Localized };
+type BuildPoint = { title: Localized; body: Localized };
 
 export type DemoBloco = { label: Localized; cmd: Localized };
-export type DemoPasso = {
+type DemoPasso = {
   cor: string;
   titulo: Localized;
   descricao: Localized;

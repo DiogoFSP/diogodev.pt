@@ -350,3 +350,18 @@ html, body { transition: background var(--t-mid) var(--ease-out), color var(--t-
   .nav-actions { gap: 8px !important; }
   .hide-xs { display: none !important; }
 }
+
+/* sem espaço para o nome, a barra saía do ecrã: fica só o símbolo */
+@media (max-width: 440px) {
+  .nav-logo .logo-nome { display: none; }
+}
+
+/* quem pede menos movimento no sistema não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

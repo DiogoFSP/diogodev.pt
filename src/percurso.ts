@@ -3,7 +3,7 @@ import type { Lang } from "./lang";
 
 export type Marco = { ano: Localized; titulo: Localized; detalhe: Localized };
 
-export type ItemPercurso = {
+type ItemPercurso = {
   ano: string;
   titulo: string;
   detalhe: string;

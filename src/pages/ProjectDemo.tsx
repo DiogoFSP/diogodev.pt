@@ -204,7 +204,7 @@ function Passo({ numero, cor, titulo, descricao, minimoColuna, children }: { num
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${minimoColuna}px, 1fr))`, gap: 16, marginTop: 20 }}>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(min(${minimoColuna}px, 100%), 1fr))`, gap: 16, marginTop: 20 }}>
         {children}
       </div>
     </div>
@@ -227,7 +227,7 @@ function Bloco({ campo, bloco, prefixo, copiado, onCopy }: { campo: Campo; bloco
       </div>
       <pre
         className="mono"
-        style={{ margin: 0, padding: 14, background: "#030712", color: "#38BDF8", border: "1px solid var(--line)", borderBottomLeftRadius: "var(--r-md)", borderBottomRightRadius: "var(--r-md)", fontSize: 12, lineHeight: 1.5, overflowX: "auto", whiteSpace: "pre-wrap" }}
+        style={{ margin: 0, padding: 14, background: "#030712", color: "#38BDF8", border: "1px solid var(--line)", borderBottomLeftRadius: "var(--r-md)", borderBottomRightRadius: "var(--r-md)", fontSize: 12, lineHeight: 1.5, overflowX: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
       >
         <code><Editavel campo={[...campo, "cmd"]} valor={bloco.cmd} vazio="comandos" linhas /></code>
       </pre>

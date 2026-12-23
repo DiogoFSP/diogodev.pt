@@ -24,7 +24,7 @@ async function carregarRenderizador() {
 const MAX_BYTES = 10 * 1024 * 1024;
 
 // só imagens do próprio armazenamento ou embutidas; nunca outro endereço
-export function imagemPermitida(url) {
+function imagemPermitida(url) {
   if (/^data:image\//i.test(url)) return true;
   try {
     const u = new URL(url);

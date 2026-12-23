@@ -14,7 +14,7 @@ export function cortar(texto, max = 200) {
 
 export const slugValido = (slug) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(slug));
 
-export function substituir(html, padrao, novo) {
+function substituir(html, padrao, novo) {
   if (!padrao.test(html)) throw new Error(`tag não encontrada no index.html: ${padrao}`);
   // função em vez de string: um "$" no conteúdo não é interpretado pelo replace
   return html.replace(padrao, (_tag, antes, depois) =>

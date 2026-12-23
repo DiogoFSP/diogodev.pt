@@ -1,15 +1,21 @@
 import { createHash } from 'node:crypto'
 import { copyFileSync } from 'node:fs'
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { join } from 'node:path'
+import { loadEnv, type Plugin } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
 // fallback SPA no GitHub Pages: serve index.html como 404.html
 // para links diretos às rotas funcionarem
 function spa404(): Plugin {
+  let saida = 'dist'
   return {
     name: 'spa-404-github-pages',
+    configResolved(config) {
+      saida = config.build.outDir
+    },
     closeBundle() {
-      copyFileSync('dist/index.html', 'dist/404.html')
+      copyFileSync(join(saida, 'index.html'), join(saida, '404.html'))
     },
   }
 }
@@ -54,5 +60,13 @@ function csp(supabaseUrl: string | undefined): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   base: '/',
+  test: {
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      reporter: ['text-summary', 'json-summary'],
+      // pouco abaixo do valor atual: só falha se a cobertura descer
+      thresholds: { statements: 17, branches: 15, functions: 14, lines: 17 },
+    },
+  },
   plugins: [react(), csp(loadEnv(mode, process.cwd()).VITE_SUPABASE_URL), spa404()],
 }))

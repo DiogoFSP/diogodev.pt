@@ -102,7 +102,8 @@ export default function TopNav({ onPalette }: { onPalette?: () => void }) {
       >
         <Link
           to="/"
-          className="mono"
+          className="mono nav-logo"
+          aria-label="diogodev.pt"
           style={{ color: "var(--fg)", textDecoration: "none", fontSize: 13 }}
           onClick={irParaTopo}
         >

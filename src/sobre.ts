@@ -4,12 +4,12 @@ import { useSetting } from "./projectsStore";
 
 export const CHAVE_SOBRE = "sobre";
 
-export type ParResumo = { rotulo: Localized; valor: Localized };
-export type GrupoCompetencias = { rotulo: Localized; itens: string[] };
-export type Emprego = { empresa: string; cargo: Localized; meta: Localized; pontos: Localized[] };
-export type Curso = { curso: Localized; escola: Localized; meta: Localized; nota: string };
+type ParResumo = { rotulo: Localized; valor: Localized };
+type GrupoCompetencias = { rotulo: Localized; itens: string[] };
+type Emprego = { empresa: string; cargo: Localized; meta: Localized; pontos: Localized[] };
+type Curso = { curso: Localized; escola: Localized; meta: Localized; nota: string };
 
-export type ConteudoSobre = {
+type ConteudoSobre = {
   intro: Localized;
   bio: Localized[];
   disponivel: Localized[];

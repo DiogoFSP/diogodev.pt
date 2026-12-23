@@ -32,7 +32,7 @@ function saveLocalProjects(list: Project[]) {
   try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list)); } catch { /* sem storage */ }
 }
 
-export async function fetchProjects(): Promise<Project[]> {
+async function fetchProjects(): Promise<Project[]> {
   if (supabase) {
     const { data, error } = await supabase
       .from("projects")
@@ -98,7 +98,7 @@ let cacheProjetos: Project[] | null = null;
 let pedidoEmCurso: Promise<Project[]> | null = null;
 const ouvintes = new Set<(lista: Project[]) => void>();
 
-export function invalidarProjetos() {
+function invalidarProjetos() {
   cacheProjetos = null;
 }
 
@@ -189,7 +189,7 @@ function loadLocalSettings(): Record<string, string> {
   }
 }
 
-export async function fetchSetting(key: string): Promise<string | null> {
+async function fetchSetting(key: string): Promise<string | null> {
   if (supabase) {
     const { data, error } = await supabase.from("settings").select("value").eq("key", key).maybeSingle();
     if (error) throw error;
@@ -220,7 +220,7 @@ const cacheDefinicoes = new Map<string, string | null>();
 const pedidosDefinicoes = new Map<string, Promise<string | null>>();
 const ouvintesDefinicoes = new Map<string, Set<(v: string | null) => void>>();
 
-export function invalidarDefinicao(key: string) {
+function invalidarDefinicao(key: string) {
   cacheDefinicoes.delete(key);
 }
 
@@ -300,7 +300,7 @@ function marcarTudoPendente() {
   agendarAtualizacao();
 }
 
-export function pausarAtualizacoes(motivo: string): () => void {
+function pausarAtualizacoes(motivo: string): () => void {
   const pausa: Pausa = { motivo };
   pausas.add(pausa);
   return () => {

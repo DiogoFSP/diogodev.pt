@@ -36,7 +36,8 @@ This project was developed by applying the engineering knowledge acquired during
   - PostgreSQL database.
 
 - **🚀 Automated Deployment (CI/CD):**
-  - Continuous integration via **GitHub Actions** (`deploy.yml`) that compiles the project with TypeScript/Vite and deploys to **GitHub Pages** on every `git push` to the main branch.
+  - Every `git push` to the main branch runs a **GitHub Actions** pipeline (`deploy.yml`) and only deploys to **GitHub Pages** if every check passes: types, lint, dead code, unit tests with a coverage floor, Semgrep, dependency audit, Playwright with axe on desktop and mobile, and Lighthouse.
+  - After each deploy the pipeline confirms the live site is serving the new version. CodeQL and Dependabot run alongside it.
 
 ---
 
@@ -53,7 +54,8 @@ This project was developed by applying the engineering knowledge acquired during
 
 ```text
 Diogo.dev/
-├── .github/workflows/deploy.yml   # CI/CD Workflow for GitHub Pages
+├── .github/                        # CI/CD pipeline, CodeQL and Dependabot
+├── e2e/                            # Browser tests (Playwright + axe)
 ├── public/                         # Favicon, og-image, and static assets
 ├── src/
 │   ├── components/                 # Shared components (TopNav, Footer, CmdPalette, Logo, etc.)

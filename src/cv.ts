@@ -5,7 +5,7 @@ import { useLang, type Lang } from "./lang";
 
 export const CHAVE_CV: Record<Lang, string> = { pt: "cv_url_pt", en: "cv_url_en" };
 
-export type CvDisponivel = { lang: Lang; url: string };
+type CvDisponivel = { lang: Lang; url: string };
 
 export const ROTULO_CV: Record<Lang, { pt: string; en: string }> = {
   pt: { pt: "português", en: "Portuguese" },

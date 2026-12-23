@@ -1,53 +1,201 @@
-name: Deploy para GitHub Pages
+# Pipeline do diogodev.pt. Só publica se todas as verificações passarem.
+#   codigo      tipos, lint, código morto e dependências vulneráveis
+#   testes      testes unitários com cobertura mínima
+#   seguranca   Semgrep (código e segredos) e zizmor (estes workflows)
+#   build       build de produção, o mesmo que é testado e publicado
+#   browser     Playwright e axe, em computador e telemóvel
+#   lighthouse  acessibilidade, SEO e boas práticas; desempenho só avisa
+#   deploy      GitHub Pages, só a partir da main
+#   verificar   confirma que o site no ar é o que acabou de ser publicado
+#   resumo      tabela com o resultado de tudo
+name: Qualidade e deploy
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * 1" # segunda-feira: apanha vulnerabilidades novas sem haver commits
 
 # por omissão só leitura; publicar é só do job deploy, que não corre código npm
 permissions:
   contents: read
 
+# nos PRs, um commit novo cancela a corrida anterior; na main nunca se cancela um deploy a meio
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  codigo:
+    name: Código
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: read
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm test
+      - uses: ./.github/actions/preparar
+      - run: npx tsc -b
       - run: npm run lint
+        if: ${{ !cancelled() }}
+      - run: npm run codigo-morto
+        if: ${{ !cancelled() }}
+      - run: npm audit --omit=dev --audit-level=high
+        if: ${{ !cancelled() }}
+
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
+      - run: npm run test:cobertura
+      - name: Resumo da cobertura
+        run: |
+          jq -r '.total | "Cobertura: \(.lines.pct)% das linhas, \(.functions.pct)% das funções"' coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+
+  seguranca:
+    name: Segurança
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Semgrep
+        run: >
+          pipx run semgrep==1.190.0 scan --metrics off --error
+          --config p/javascript --config p/react --config p/secrets
+      - name: zizmor
+        if: ${{ !cancelled() }}
+        run: pipx run zizmor==1.33.1 --min-severity medium .github
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      entrada: ${{ steps.entrada.outputs.ficheiro }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - name: Guardar o nome do ficheiro principal
+        id: entrada
+        run: echo "ficheiro=$(grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
         with:
           path: dist
 
-  deploy:
+  browser:
+    name: Browser
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - run: npm run build:teste
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: relatorio-browser
+          path: playwright-report
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
+      # build sem base de dados, para não contar visitas falsas
+      - run: npm run build:teste
+      - uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # 13.9.0
+        with:
+          configPath: ./lighthouserc.json
+          uploadArtifacts: true
+
+  deploy:
+    name: Deploy
+    needs: [codigo, testes, seguranca, build, browser, lighthouse]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
-      pages: write
-      id-token: write
+      pages: write # publicar no GitHub Pages
+      id-token: write # provar ao Pages que o pedido vem deste workflow
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verificar:
+    name: Verificar site no ar
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Esperar pela versão nova
+        env:
+          ENTRADA: ${{ needs.build.outputs.entrada }}
+        run: |
+          test -n "$ENTRADA"
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 10 "https://diogodev.pt/?v=$GITHUB_RUN_ID-$i" | grep -qF "$ENTRADA"; then
+              curl -fsS --max-time 10 -o /dev/null "https://diogodev.pt/$ENTRADA"
+              curl -fsS --max-time 10 -o /dev/null https://diogodev.pt/sitemap.xml
+              echo "Versão nova no ar."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::O site continua a servir a versão antiga ou não responde."
+          exit 1
+
+  resumo:
+    name: Resumo
+    needs: [codigo, testes, seguranca, build, browser, lighthouse, deploy, verificar]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Tabela de resultados
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          {
+            echo "## Resultado da pipeline"
+            echo "| Etapa | Resultado |"
+            echo "| --- | --- |"
+            jq -r '{success: "✅ passou", failure: "❌ falhou", cancelled: "⏹️ cancelado", skipped: "➖ não correu"} as $t
+              | to_entries[] | "| \(.key) | \($t[.value.result]) |"' <<< "$RESULTADOS"
+          } >> "$GITHUB_STEP_SUMMARY"
