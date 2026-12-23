@@ -8,7 +8,8 @@ import { loc, type DemoBloco, type DemoConfig, type Localized, type Project as P
 import { useLang } from "../lang";
 import { useProjects } from "../projectsStore";
 import { useTitulo } from "../seo";
-import { isSafeInternalPath, sanitizeExternalUrl } from "../security/url";
+import { sanitizeExternalUrl, sanitizeMediaUrl } from "../security/url";
+import { temPaginaDemo } from "../demoForm";
 import type { Campo } from "../projetoForm";
 import NotFound from "./NotFound";
 
@@ -21,7 +22,7 @@ export default function ProjectDemo() {
   const ultimoVisto = useRef<{ slug?: string; projeto: ProjectData } | null>(null);
   if (encontrado) ultimoVisto.current = { slug, projeto: encontrado };
   const project = encontrado ?? (ultimoVisto.current?.slug === slug ? ultimoVisto.current?.projeto ?? null : null);
-  const demo = project?.demo_config ?? null;
+  const demo = temPaginaDemo(project?.demo_config) ? project.demo_config : null;
 
   useTitulo(project && demo ? `${project.title} — ${loc(demo.titulo, lang)}` : null);
 
@@ -35,8 +36,7 @@ export function DemoPage({ project, demo }: { project: ProjectData; demo: DemoCo
   const { t, lang } = useLang();
   const [copiado, setCopiado] = useState<string | null>(null);
   const urlSegura = demo.tipo === "embebido" ? sanitizeExternalUrl(demo.url) : null;
-  const video = demo.tipo === "embebido" ? demo.video : undefined;
-  const videoSeguro = video ? (isSafeInternalPath(video) ? video : sanitizeExternalUrl(video)) : null;
+  const videoSeguro = demo.tipo === "embebido" ? sanitizeMediaUrl(demo.video) : null;
 
   const copiar = (cmd: string) => {
     navigator.clipboard.writeText(cmd).then(

@@ -943,6 +943,7 @@ function EditView({ project, onSave, onCancel, isNew, previewInicial }: { projec
 
   const update = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
+  const soVideo = form.demo_config.tipo === "embebido" && !form.demo_config.url.trim() && !!form.demo_config.video.trim();
   const updateDemo = (patch: Partial<DemoForm>) => setForm((f) => ({ ...f, demo_config: { ...f.demo_config, ...patch } }));
 
   // idioma ativo no editor; os campos de texto alternam entre PT e EN
@@ -1161,7 +1162,7 @@ function EditView({ project, onSave, onCancel, isNew, previewInicial }: { projec
               </AField>
             ) : (
               <AField label="demo / live" hint="automático" icon="external">
-                <input className="input mono" value={`/projeto/${slugAtual()}/demo`} disabled style={{ opacity: 0.6 }} />
+                <input className="input mono" value={soVideo ? "sem página, o vídeo aparece no projeto" : `/projeto/${slugAtual()}/demo`} disabled style={{ opacity: 0.6 }} />
               </AField>
             )}
           </FormSection>
@@ -1199,7 +1200,7 @@ function EditView({ project, onSave, onCancel, isNew, previewInicial }: { projec
                 <AField label="url a embeber" hint="tem de permitir iframe">
                   <input className="input mono" value={form.demo_config.url} onChange={(e) => updateDemo({ url: e.target.value })} placeholder="https://…" />
                 </AField>
-                <AField label="vídeo" hint="opcional; se existir, substitui o iframe e o url passa a botão">
+                <AField label="vídeo" hint="aparece na página do projeto e pode ir sem url">
                   <input className="input mono" value={form.demo_config.video} onChange={(e) => updateDemo({ video: e.target.value })} placeholder="/videos/….mp4" />
                 </AField>
                 <AField label="etiqueta" hint="por cima do título, em maiúsculas">
@@ -1315,7 +1316,7 @@ function EditView({ project, onSave, onCancel, isNew, previewInicial }: { projec
                 )}
                 {imgError && <div style={{ color: "var(--danger)", fontSize: 12 }}>{imgError}</div>}
                 <div className="mono" style={{ fontSize: 10.5, color: "var(--fg-4)", lineHeight: 1.5 }}>
-                  png · jpg · webp · svg até 4 MB — fica no Supabase Storage; SVGs mantêm animações
+                  png · jpg · webp · svg até 4 MB — fica no Supabase Storage. Os SVG mantêm animações
                 </div>
               </div>
             </div>
@@ -1350,7 +1351,7 @@ function EditView({ project, onSave, onCancel, isNew, previewInicial }: { projec
             </label>
             {galError && <div style={{ color: "var(--danger)", fontSize: 12 }}>{galError}</div>}
             <div className="mono" style={{ fontSize: 10.5, color: "var(--fg-4)", lineHeight: 1.5 }}>
-              prints do projeto, mostrados por esta ordem na página; png · jpg · webp até 4 MB cada
+              prints do projeto, mostrados por esta ordem na página: png · jpg · webp até 4 MB cada
             </div>
           </FormSection>
 
@@ -1372,7 +1373,7 @@ function EditView({ project, onSave, onCancel, isNew, previewInicial }: { projec
           </FormSection>
 
           <FormSection title="equipa">
-            <AField label="membros" hint="nomes separados por vírgulas; vazio = sem secção">
+            <AField label="membros" hint="nomes separados por vírgulas, vazio = sem secção">
               <input className="input" value={form.team} onChange={(e) => update("team", e.target.value)} placeholder="Diogo Pinto, Rafael Marques" />
             </AField>
           </FormSection>

@@ -42,6 +42,12 @@ export function sanitizeExternalUrl(raw: string, policy: UrlPolicy = {}): string
   return parsed.toString();
 }
 
+// caminho do próprio site ou endereço http(s)
+export function sanitizeMediaUrl(raw: string | undefined): string | null {
+  if (!raw) return null;
+  return isSafeInternalPath(raw) ? raw.trim() : sanitizeExternalUrl(raw);
+}
+
 export function openSafeExternalUrl(raw: string, policy: UrlPolicy = {}): boolean {
   const safe = sanitizeExternalUrl(raw, policy);
   if (!safe) return false;

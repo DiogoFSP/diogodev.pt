@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { SITE, paginaDaDemo, paginaDoProjeto, paginaSimples, sitemap, slugValido } from "./og.mjs";
+import { SITE, paginaDaDemo, paginaDoProjeto, paginaSimples, sitemap, slugValido, temPaginaDemo } from "./og.mjs";
 import { gerarImagens } from "./gerar-thumbs.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
@@ -63,7 +63,7 @@ let demos = 0;
 for (const p of projetos) {
   await escrever(path.join("projeto", p.slug), paginaDoProjeto(base, p, imagens.has(p.slug)));
   enderecos.push(`${SITE}/projeto/${p.slug}`);
-  if (p.demo_config) {
+  if (temPaginaDemo(p.demo_config)) {
     await escrever(path.join("projeto", p.slug, "demo"), paginaDaDemo(base, p, imagens.has(p.slug)));
     enderecos.push(`${SITE}/projeto/${p.slug}/demo`);
     demos++;

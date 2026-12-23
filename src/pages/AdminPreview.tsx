@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Icon from "../components/Icon";
 import ThemeToggle from "../components/ThemeToggle";
 import type { Project } from "../data";
+import { temPaginaDemo } from "../demoForm";
 import { EdicaoContext, type Edicao } from "../edicao";
 import { LangFixo, type Lang } from "../lang";
 import { BentoCard } from "./Home";
@@ -25,7 +26,8 @@ export default function AdminPreview({ project, edicao, lang, setLang, setAccent
   onFechar: () => void;
 }) {
   const [escolhida, setPagina] = useState<Pagina>("projeto");
-  const pagina = escolhida === "demo" && !project.demo_config ? "projeto" : escolhida;
+  const temDemo = temPaginaDemo(project.demo_config);
+  const pagina = escolhida === "demo" && !temDemo ? "projeto" : escolhida;
   const oculto = project.status === "hidden";
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export default function AdminPreview({ project, edicao, lang, setLang, setAccent
     e.preventDefault();
     e.stopPropagation();
     const destino = link.getAttribute("href");
-    if (project.demo_config && destino === `/projeto/${project.slug}/demo`) setPagina("demo");
+    if (temDemo && destino === `/projeto/${project.slug}/demo`) setPagina("demo");
     else if (destino === `/projeto/${project.slug}`) setPagina("projeto");
   };
 
@@ -60,7 +62,7 @@ export default function AdminPreview({ project, edicao, lang, setLang, setAccent
         <Grupo>
           <Opcao ativa={pagina === "projeto"} onClick={() => setPagina("projeto")}>página</Opcao>
           <Opcao ativa={pagina === "cartao"} onClick={() => setPagina("cartao")}>cartão</Opcao>
-          {project.demo_config && <Opcao ativa={pagina === "demo"} onClick={() => setPagina("demo")}>demo</Opcao>}
+          {temDemo && <Opcao ativa={pagina === "demo"} onClick={() => setPagina("demo")}>demo</Opcao>}
         </Grupo>
 
         <Grupo>
@@ -75,7 +77,7 @@ export default function AdminPreview({ project, edicao, lang, setLang, setAccent
           {erro ?? (porGuardar ? "alterações por guardar" : "tudo guardado")}
         </span>
 
-        <button type="button" className="btn mono" style={{ fontSize: 11 }} onClick={() => setStatus(oculto ? "published" : "hidden")} title="muda a visibilidade; só conta depois de guardar">
+        <button type="button" className="btn mono" style={{ fontSize: 11 }} onClick={() => setStatus(oculto ? "published" : "hidden")} title="muda a visibilidade, mas só depois de guardar">
           <span style={{ width: 7, height: 7, borderRadius: 999, background: oculto ? "var(--warn)" : "var(--success)" }} />
           {oculto ? "oculto" : "publicado"}
         </button>

@@ -38,6 +38,18 @@ describe("ida e volta", () => {
     expect(paraGravar(toForm(embebido, false)).demo_config).toEqual(embebido.demo_config);
     expect(paraGravar(toForm(guia, false)).demo_config).toEqual(guia.demo_config);
   });
+
+  it("só com vídeo guarda o vídeo e não deixa link para uma página de demo", () => {
+    const soVideo: Project = {
+      ...projeto,
+      demo: "/projeto/x/demo",
+      demo_config: { tipo: "embebido", etiqueta: "vídeo", titulo: "Resumo", intro: "x", url: "", video: "/videos/a.mp4" },
+    };
+    const g = paraGravar(toForm(soVideo, false));
+    expect(g.demo_config).toEqual(soVideo.demo_config);
+    expect(g.demo).toBe("");
+    expect(paraPreview(toForm(soVideo, false), "x").demo).toBeNull();
+  });
 });
 
 describe("alterar", () => {

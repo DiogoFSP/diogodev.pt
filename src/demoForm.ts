@@ -1,5 +1,10 @@
 import type { DemoConfig, Localized, Project } from "./data";
 
+// um vídeo sem endereço mostra-se na página do projeto e não precisa de /demo
+export function temPaginaDemo(d: DemoConfig | null | undefined): d is DemoConfig {
+  return !!d && (d.tipo === "guia" || !!d.url.trim() || !d.video?.trim());
+}
+
 export type LocPair = { pt: string; en: string };
 
 export function pickPt(v: Localized | undefined): string {
@@ -76,7 +81,7 @@ export function toDemoForm(d?: Project["demo_config"]): DemoForm {
 export function fromDemoForm(f: DemoForm): DemoConfig | null {
   if (f.tipo === "nenhuma") return null;
   if (f.tipo === "embebido") {
-    if (!f.url.trim()) return null;
+    if (!f.url.trim() && !f.video.trim()) return null;
     return {
       tipo: "embebido",
       etiqueta: toLoc(f.etiqueta),

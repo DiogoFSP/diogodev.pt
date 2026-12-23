@@ -7,6 +7,7 @@ import SmartLink from "../components/SmartLink";
 import { ProjectThumb } from "../components/thumbs";
 import { loc, type Project as ProjectData } from "../data";
 import { useEdicao } from "../edicao";
+import { sanitizeMediaUrl } from "../security/url";
 import { useProjects, usePausarAtualizacoes } from "../projectsStore";
 import { useLang } from "../lang";
 import { useTitulo } from "../seo";
@@ -62,6 +63,7 @@ export function ProjectPage({ project }: { project: ProjectData }) {
       <Header project={project} />
       <MetricsStrip project={project} />
 
+      <VideoSection project={project} />
       {project.story && <StorySection project={project} />}
       {project.build && <BuildSection project={project} />}
       {project.gallery && (project.gallery.length > 0 || edicao) && <GallerySection project={project} />}
@@ -84,7 +86,7 @@ function Header({ project }: { project: ProjectData }) {
             <span><Editavel campo={["year"]} valor={project.year} vazio="ano" /> · <Editavel campo={["role"]} valor={project.role} vazio="função" /></span>
             <span style={{ color: "var(--fg-3)" }}>· <Editavel campo={["course"]} valor={project.course} vazio="cadeira" /></span>
           </div>
-          <h1 style={{ fontSize: "clamp(48px, 6vw, 88px)", lineHeight: 0.96, letterSpacing: "-0.04em", fontWeight: 400, margin: 0 }}>
+          <h1 style={{ fontSize: "clamp(min(48px, 11vw), 6vw, 88px)", lineHeight: 0.96, letterSpacing: "-0.04em", fontWeight: 400, margin: 0 }}>
             <Editavel campo={["title"]} valor={project.title} vazio="título" />
           </h1>
           <p style={{ fontSize: 20, color: "var(--fg-2)", lineHeight: 1.5, marginTop: 24, marginBottom: 0, textWrap: "pretty", maxWidth: 560 }}>
@@ -163,6 +165,21 @@ function SectionShell({ label, children }: { label: string; children: React.Reac
         <div>{children}</div>
       </div>
     </div>
+  );
+}
+
+function VideoSection({ project }: { project: ProjectData }) {
+  const { t } = useLang();
+  const demo = project.demo_config;
+  if (demo?.tipo !== "embebido") return null;
+  const video = sanitizeMediaUrl(demo.video);
+  if (!video) return null;
+  return (
+    <SectionShell label={t("o vídeo", "the video")}>
+      <h3 style={{ fontSize: 26, fontWeight: 400, letterSpacing: "-0.02em", margin: "0 0 12px" }}><Editavel campo={["demo_config", "titulo"]} valor={demo.titulo} vazio="título do vídeo" /></h3>
+      <p style={{ fontSize: 15, lineHeight: 1.65, color: "var(--fg-2)", margin: "0 0 20px", maxWidth: 640, textWrap: "pretty" }}><Editavel campo={["demo_config", "intro"]} valor={demo.intro} vazio="introdução" /></p>
+      <video src={video} controls playsInline preload="metadata" aria-label={t(`Vídeo do projeto ${project.title}`, `${project.title} project video`)} style={{ display: "block", width: "100%", aspectRatio: "16 / 9", background: "#000", border: "1px solid var(--line)", borderRadius: "var(--r-lg)" }} />
+    </SectionShell>
   );
 }
 

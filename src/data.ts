@@ -228,8 +228,8 @@ export const PROJECTS: Project[] = [
       {
         title: { pt: "Design tokens + dois temas", en: "Design tokens + two themes" },
         body: {
-          pt: "Todas as cores, fontes e espaçamentos vivem em variáveis CSS; o tema claro redefine as mesmas variáveis e o site inteiro muda sem tocar nos componentes.",
-          en: "All colors, fonts and spacing live in CSS variables; the light theme redefines the same variables and the whole site changes without touching components.",
+          pt: "Todas as cores, fontes e espaçamentos vivem em variáveis CSS. O tema claro redefine as mesmas variáveis e o site inteiro muda sem tocar nos componentes.",
+          en: "All colors, fonts and spacing live in CSS variables. The light theme redefines the same variables and the whole site changes without touching components.",
         },
       },
       {

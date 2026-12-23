@@ -1,5 +1,5 @@
 import type { Project } from "./data";
-import { BLOCO_VAZIO, PASSO_VAZIO, fromDemoForm, temTexto, toDemoForm, toLoc, toPair } from "./demoForm";
+import { BLOCO_VAZIO, PASSO_VAZIO, fromDemoForm, temPaginaDemo, temTexto, toDemoForm, toLoc, toPair } from "./demoForm";
 import type { Lang } from "./lang";
 
 // Estado do editor de projetos: conversão entre a linha da base de dados e o
@@ -72,6 +72,7 @@ export function paraGravar(f: ProjetoForm): DadosProjeto {
   // com página de demo configurada, o botão do site aponta para ela;
   // sem ela, vale o link escrito à mão (ex.: um site já publicado)
   const demo_config = fromDemoForm(f.demo_config);
+  const demo = temPaginaDemo(demo_config) ? `/projeto/${slug}/demo` : demo_config ? "" : f.demo.trim();
 
   return {
     title: f.title.trim(),
@@ -79,7 +80,7 @@ export function paraGravar(f: ProjetoForm): DadosProjeto {
     year: f.year.trim(),
     status: f.status,
     github: f.github.trim(),
-    demo: demo_config ? `/projeto/${slug}/demo` : f.demo.trim(),
+    demo,
     demo_config,
     featured: f.featured,
     accent: f.accent,
@@ -108,7 +109,7 @@ export function paraPreview(f: ProjetoForm, id: string): Project {
     ...gravado,
     id,
     github: gravado.github || null,
-    demo: d.tipo === "nenhuma" ? gravado.demo || null : `/projeto/${gravado.slug}/demo`,
+    demo: gravado.demo || null,
     tags: separar(f.tags),
     team: separar(f.team),
     gallery: f.gallery,

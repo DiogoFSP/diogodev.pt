@@ -51,6 +51,9 @@ export function paginaDoProjeto(base, p, temImagem = false) {
   return html;
 }
 
+// a mesma regra de src/demoForm.ts: só com vídeo não há página /demo
+export const temPaginaDemo = (d) => !!d && (d.tipo === "guia" || !!d.url?.trim() || !d.video?.trim());
+
 export function paginaDaDemo(base, p, temImagem = false) {
   const nome = loc(p.demo_config?.titulo) || "Demo";
   const titulo = `${p.title} — ${nome}`;

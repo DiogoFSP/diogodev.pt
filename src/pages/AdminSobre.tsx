@@ -107,7 +107,7 @@ export default function SobreView() {
 
       <Bloco
         titulo="Competências"
-        nota="Um grupo por linha; as tecnologias separam-se por vírgulas."
+        nota="Um grupo por linha. As tecnologias separam-se por vírgulas."
         aoAdicionar={() => alterar({ competencias: [...f.competencias, { rotulo: PAR_VAZIO(), itens: "" }] })}
         rotuloAdicionar="grupo"
       >

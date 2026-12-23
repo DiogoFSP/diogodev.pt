@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { IMAGEM_OMISSAO, cortar, escapar, loc, paginaDaDemo, paginaDoProjeto, paginaSimples, sitemap, slugValido } from "./og.mjs";
+import { IMAGEM_OMISSAO, cortar, escapar, loc, paginaDaDemo, paginaDoProjeto, paginaSimples, sitemap, slugValido, temPaginaDemo } from "./og.mjs";
 
 const INDEX = await readFile(path.resolve(import.meta.dirname, "..", "index.html"), "utf-8");
 
@@ -146,5 +146,14 @@ describe("loc", () => {
 describe("escapar", () => {
   it("trata os caracteres que partem HTML", () => {
     expect(escapar('<script>"x" & y')).toBe("&lt;script&gt;&quot;x&quot; &amp; y");
+  });
+});
+
+describe("temPaginaDemo", () => {
+  it("só com vídeo não gera página nem entrada no sitemap", () => {
+    expect(temPaginaDemo({ tipo: "embebido", url: "", video: "/videos/a.mp4" })).toBe(false);
+    expect(temPaginaDemo({ tipo: "embebido", url: "https://exemplo.pt/", video: "/videos/a.mp4" })).toBe(true);
+    expect(temPaginaDemo({ tipo: "guia", passos: [] })).toBe(true);
+    expect(temPaginaDemo(null)).toBe(false);
   });
 });
