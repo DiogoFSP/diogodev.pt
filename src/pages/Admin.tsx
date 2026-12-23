@@ -5,8 +5,11 @@ import Logo from "../components/Logo";
 import ThemeToggle from "../components/ThemeToggle";
 import { type Project } from "../data";
 import { lerMarcos } from "../percurso";
+import AdminPreview from "./AdminPreview";
 import SobreView from "./AdminSobre";
-import { BLOCO_VAZIO, PASSO_VAZIO, fromDemoForm, pickPt, toDemoForm, toLoc, toPair, type DemoForm, type LocPair } from "../demoForm";
+import { BLOCO_VAZIO, PASSO_VAZIO, pickPt, toLoc, toPair, type DemoForm, type LocPair } from "../demoForm";
+import { type Edicao } from "../edicao";
+import { adicionar, alterar, paraGravar, paraPreview, remover, slugDoForm, toForm, type DadosProjeto } from "../projetoForm";
 import { CHAVE_CV } from "../cv";
 import { type Lang } from "../lang";
 import { useTitulo } from "../seo";
@@ -59,6 +62,9 @@ export default function Admin() {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setAuthed(!!session));
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  // dentro de um iframe alheio o admin não aparece (clickjacking)
+  if (window.top !== window.self) return null;
 
   if (authed === null) return null; // a verificar a sessão do Supabase
 
@@ -153,6 +159,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const navigate = useNavigate();
   const [view, setView] = useState<View>("list");
   const [editing, setEditing] = useState<Project | null>(null);
+  const [abrirPreview, setAbrirPreview] = useState(false);
   const { projects, refresh } = useProjects();
   const [search, setSearch] = useState("");
   const [showHidden, setShowHidden] = useState(true);
@@ -176,10 +183,16 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     setTimeout(() => setToast(null), 2400);
   };
 
-  const startEdit = (p: Project) => { setEditing(p); setView("edit"); };
-  const startNew = () => { setEditing(null); setView("new"); };
+  const startEdit = (p: Project, preview = false) => { setEditing(p); setAbrirPreview(preview); setView("edit"); };
+  const startNew = () => { setEditing(null); setAbrirPreview(false); setView("new"); };
 
-  const save = async (data: EditFormData) => {
+  // devolve o projeto gravado, ou null se falhou; com "ficar" o editor continua aberto
+  const save = async (data: DadosProjeto, ficar = false): Promise<Project | null> => {
+    if (projects.some((p) => p.slug === data.slug && p.id !== editing?.id)) {
+      showToast(`Já existe um projeto com o slug “${data.slug}”`);
+      return null;
+    }
+    let gravado: Project | null = null;
     try {
       if (view === "new") {
         const np: Project = {
@@ -206,15 +219,24 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
           demo_config: data.demo_config,
         };
         await upsertProject(np);
+        gravado = np;
         showToast(`Criado “${data.title}” · ${data.status === "hidden" ? "oculto" : "publicado"}`);
       } else if (editing) {
-        await upsertProject({ ...editing, ...data, github: data.github || null, demo: data.demo || null });
+        gravado = { ...editing, ...data, github: data.github || null, demo: data.demo || null };
+        await upsertProject(gravado);
         showToast(`Guardado “${data.title}”`);
       }
       refresh();
-      setView("list");
+      if (ficar) {
+        setEditing(gravado);
+        setView("edit");
+      } else {
+        setView("list");
+      }
+      return gravado;
     } catch {
       showToast("Não foi possível guardar — tentar novamente");
+      return null;
     }
   };
 
@@ -307,10 +329,10 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
         {/* conteúdo */}
         <main className="admin-main">
           {view === "list" && (
-            <ListView projects={filtered} totalCount={projects.length} hiddenCount={hiddenCount} showHidden={showHidden} setShowHidden={setShowHidden} search={search} setSearch={setSearch} onEdit={startEdit} onNew={startNew} onDelete={remove} onToggleVisibility={toggleVisibility} onMove={move} canReorder={!search} />
+            <ListView projects={filtered} totalCount={projects.length} hiddenCount={hiddenCount} showHidden={showHidden} setShowHidden={setShowHidden} search={search} setSearch={setSearch} onEdit={startEdit} onPreview={(p) => startEdit(p, true)} onNew={startNew} onDelete={remove} onToggleVisibility={toggleVisibility} onMove={move} canReorder={!search} />
           )}
           {(view === "edit" || view === "new") && (
-            <EditView project={editing} onSave={save} onCancel={() => setView("list")} isNew={view === "new"} />
+            <EditView project={editing} onSave={save} onCancel={() => setView("list")} isNew={view === "new"} previewInicial={abrirPreview} />
           )}
           {view === "cv" && <CvView />}
           {view === "percurso" && <PercursoView />}
@@ -320,7 +342,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
       </div>
 
       {toast && (
-        <div style={{ position: "absolute", bottom: 28, left: "50%", transform: "translateX(-50%)", background: "var(--bg-2)", border: "1px solid var(--line-strong)", borderRadius: "var(--r-md)", padding: "10px 16px", display: "flex", alignItems: "center", gap: 10, boxShadow: "0 12px 32px rgba(0,0,0,0.5)", animation: "fadeUp 220ms var(--ease-out)", fontSize: 13 }}>
+        <div style={{ position: "absolute", zIndex: 320, bottom: 28, left: "50%", transform: "translateX(-50%)", background: "var(--bg-2)", border: "1px solid var(--line-strong)", borderRadius: "var(--r-md)", padding: "10px 16px", display: "flex", alignItems: "center", gap: 10, boxShadow: "0 12px 32px rgba(0,0,0,0.5)", animation: "fadeUp 220ms var(--ease-out)", fontSize: 13 }}>
           <Icon name="check" size={14} style={{ color: "var(--success)" }} /> {toast}
         </div>
       )}
@@ -771,11 +793,11 @@ function SidebarItem({ icon, label, count, active, onClick, highlight }: { icon:
 
 // ---------- lista de projetos ----------
 
-function ListView({ projects, totalCount, hiddenCount, showHidden, setShowHidden, search, setSearch, onEdit, onNew, onDelete, onToggleVisibility, onMove, canReorder }: {
+function ListView({ projects, totalCount, hiddenCount, showHidden, setShowHidden, search, setSearch, onEdit, onPreview, onNew, onDelete, onToggleVisibility, onMove, canReorder }: {
   projects: Project[]; totalCount: number; hiddenCount: number;
   showHidden: boolean; setShowHidden: (v: boolean) => void;
   search: string; setSearch: (v: string) => void;
-  onEdit: (p: Project) => void; onNew: () => void; onDelete: (p: Project) => void;
+  onEdit: (p: Project) => void; onPreview: (p: Project) => void; onNew: () => void; onDelete: (p: Project) => void;
   onToggleVisibility: (p: Project) => void;
   onMove: (p: Project, dir: -1 | 1) => void; canReorder: boolean;
 }) {
@@ -819,7 +841,7 @@ function ListView({ projects, totalCount, hiddenCount, showHidden, setShowHidden
           <span></span>
         </div>
         {projects.map((p, i) => (
-          <ProjectRow key={p.id} project={p} onEdit={onEdit} onDelete={onDelete} onToggleVisibility={onToggleVisibility} last={i === projects.length - 1} onMove={onMove} canReorder={canReorder} isFirst={i === 0} isLast={i === projects.length - 1} />
+          <ProjectRow key={p.id} project={p} onEdit={onEdit} onPreview={onPreview} onDelete={onDelete} onToggleVisibility={onToggleVisibility} last={i === projects.length - 1} onMove={onMove} canReorder={canReorder} isFirst={i === 0} isLast={i === projects.length - 1} />
         ))}
         {projects.length === 0 && (
           <div style={{ padding: 60, textAlign: "center", color: "var(--fg-3)" }}>
@@ -834,7 +856,7 @@ function ListView({ projects, totalCount, hiddenCount, showHidden, setShowHidden
   );
 }
 
-function ProjectRow({ project, onEdit, onDelete, onToggleVisibility, last, onMove, canReorder, isFirst, isLast }: { project: Project; onEdit: (p: Project) => void; onDelete: (p: Project) => void; onToggleVisibility: (p: Project) => void; last: boolean; onMove: (p: Project, dir: -1 | 1) => void; canReorder: boolean; isFirst: boolean; isLast: boolean }) {
+function ProjectRow({ project, onEdit, onPreview, onDelete, onToggleVisibility, last, onMove, canReorder, isFirst, isLast }: { project: Project; onEdit: (p: Project) => void; onPreview: (p: Project) => void; onDelete: (p: Project) => void; onToggleVisibility: (p: Project) => void; last: boolean; onMove: (p: Project, dir: -1 | 1) => void; canReorder: boolean; isFirst: boolean; isLast: boolean }) {
   const [hover, setHover] = useState(false);
   const isHidden = project.status === "hidden";
   return (
@@ -878,6 +900,9 @@ function ProjectRow({ project, onEdit, onDelete, onToggleVisibility, last, onMov
         <button className="btn btn-icon" onClick={(e) => { e.stopPropagation(); onToggleVisibility(project); }} title={isHidden ? "publicar" : "ocultar"}>
           <Icon name="eye" size={13} />
         </button>
+        <button className="btn btn-icon" onClick={(e) => { e.stopPropagation(); onPreview(project); }} title="pré-visualizar e editar na página">
+          <Icon name="globe" size={13} />
+        </button>
         <button className="btn btn-icon" onClick={(e) => { e.stopPropagation(); onEdit(project); }} title="editar">
           <Icon name="edit" size={13} />
         </button>
@@ -897,54 +922,26 @@ function ProjectRow({ project, onEdit, onDelete, onToggleVisibility, last, onMov
 
 // ---------- formulário de edição ----------
 
-type EditFormData = {
-  title: string;
-  slug: string;
-  year: string;
-  role: Project["role"];
-  tagline: Project["tagline"];
-  summary: Project["summary"];
-  tags: string[];
-  github: string;
-  demo: string;
-  course: Project["course"];
-  status: "published" | "hidden";
-  featured: Project["featured"];
-  accent: string;
-  image: string | null;
-  gallery: string[] | null;
-  metrics: Project["metrics"];
-  team: string[] | null;
-  story: Project["story"];
-  build: Project["build"];
-  demo_config: Project["demo_config"];
-};
+function EditView({ project, onSave, onCancel, isNew, previewInicial }: { project: Project | null; onSave: (d: DadosProjeto, ficar?: boolean) => Promise<Project | null>; onCancel: () => void; isNew: boolean; previewInicial: boolean }) {
+  const [form, setForm] = useState(() => toForm(project, isNew));
+  const [guardado, setGuardado] = useState(form);
+  const [preview, setPreview] = useState(previewInicial);
+  const [aGuardar, setAGuardar] = useState(false);
+  const porGuardar = JSON.stringify(form) !== JSON.stringify(guardado);
 
-function EditView({ project, onSave, onCancel, isNew }: { project: Project | null; onSave: (d: EditFormData) => void; onCancel: () => void; isNew: boolean }) {
-  const [form, setForm] = useState({
-    title: project?.title || "",
-    slug: project?.slug || "",
-    year: project?.year || String(new Date().getFullYear()),
-    role: project ? toPair(project.role) : { pt: "Solo", en: "" },
-    tagline: toPair(project?.tagline),
-    summary: toPair(project?.summary),
-    tags: project?.tags?.join(", ") || "",
-    github: project?.github || "",
-    demo: project?.demo || "",
-    course: toPair(project?.course),
-    status: (project?.status || (isNew ? "hidden" : "published")) as "published" | "hidden",
-    featured: (project?.featured || "small") as Project["featured"],
-    accent: project?.accent || "#E5E5E7",
-    image: (project?.image ?? null) as string | null,
-    gallery: (project?.gallery || []) as string[],
-    team: project?.team?.join(", ") || "",
-    metrics: (project?.metrics || []).map((m) => ({ label: toPair(m.label), value: toPair(m.value) })),
-    story: (project?.story || []).map((s) => ({ kind: toPair(s.kind), title: toPair(s.title), body: toPair(s.body) })),
-    build: (project?.build || []).map((b) => ({ title: toPair(b.title), body: toPair(b.body) })),
-    demo_config: toDemoForm(project?.demo_config),
-  });
+  useEffect(() => {
+    if (!porGuardar) return;
+    const avisar = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", avisar);
+    return () => window.removeEventListener("beforeunload", avisar);
+  }, [porGuardar]);
 
-  const update = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm({ ...form, [k]: v });
+  const sair = () => {
+    if (porGuardar && !confirm("Há alterações por guardar. Sair sem guardar?")) return;
+    onCancel();
+  };
+
+  const update = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const updateDemo = (patch: Partial<DemoForm>) => setForm((f) => ({ ...f, demo_config: { ...f.demo_config, ...patch } }));
 
@@ -960,10 +957,10 @@ function EditView({ project, onSave, onCancel, isNew }: { project: Project | nul
   const [svgOpen, setSvgOpen] = useState(false);
   const [svgCode, setSvgCode] = useState("");
 
-  const slugAtual = () =>
-    form.slug.trim() || form.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "projeto";
+  const slugAtual = () => slugDoForm(form);
 
   const enviarFicheiro = async (file: File) => {
+    if (file.size > 4 * 1024 * 1024) { setImgError("Máximo 4 MB."); return false; }
     setUploading(true);
     setImgError(null);
     try {
@@ -982,17 +979,19 @@ function EditView({ project, onSave, onCancel, isNew }: { project: Project | nul
   const onPickImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
-    if (file.size > 4 * 1024 * 1024) { setImgError("Máximo 4 MB."); return; }
-    await enviarFicheiro(file);
+    if (file) await enviarFicheiro(file);
   };
 
   const [galUploading, setGalUploading] = useState(false);
   const [galError, setGalError] = useState<string | null>(null);
 
-  const onPickGallery = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onPickGallery = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     e.target.value = "";
+    enviarGaleria(files);
+  };
+
+  const enviarGaleria = async (files: File[]) => {
     if (files.length === 0) return;
     if (files.some((f) => f.size > 4 * 1024 * 1024)) { setGalError("Máximo 4 MB por imagem."); return; }
     setGalUploading(true);
@@ -1000,7 +999,7 @@ function EditView({ project, onSave, onCancel, isNew }: { project: Project | nul
     try {
       const urls: string[] = [];
       for (const file of files) urls.push(await uploadThumb(file, `${slugAtual()}-galeria`));
-      update("gallery", [...form.gallery, ...urls]);
+      setForm((f) => ({ ...f, gallery: [...f.gallery, ...urls] }));
     } catch {
       setGalError("Não foi possível carregar — confirmar a migração da galeria no Supabase.");
     } finally {
@@ -1032,58 +1031,47 @@ function EditView({ project, onSave, onCancel, isNew }: { project: Project | nul
     return next;
   };
 
-  const submit = () => {
-    if (!form.title.trim()) return;
-    const slug = form.slug.trim() || form.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-    const metrics = form.metrics
-      .filter((m) => m.label.pt.trim() && m.value.pt.trim())
-      .map((m) => ({ label: toLoc(m.label), value: toLoc(m.value) }));
-
-    const story = form.story
-      .filter((s) => s.title.pt.trim() || s.body.pt.trim())
-      .map((s) => ({ kind: toLoc(s.kind), title: toLoc(s.title), body: toLoc(s.body) }));
-
-    const build = form.build
-      .filter((b) => b.title.pt.trim() || b.body.pt.trim())
-      .map((b) => ({ title: toLoc(b.title), body: toLoc(b.body) }));
-
-    const team = form.team.split(",").map((t) => t.trim()).filter(Boolean);
-
-    // com página de demo configurada, o botão do site aponta para ela;
-    // sem ela, vale o link escrito à mão (ex.: um site já publicado)
-    const demo_config = fromDemoForm(form.demo_config);
-    const demo = demo_config ? `/projeto/${slug}/demo` : form.demo;
-
-    onSave({
-      title: form.title.trim(),
-      slug,
-      year: form.year,
-      status: form.status,
-      github: form.github,
-      demo,
-      demo_config,
-      featured: form.featured,
-      accent: form.accent,
-      image: form.image,
-      gallery: form.gallery.length ? form.gallery : null,
-      tags: form.tags.split(",").map((s) => s.trim()).filter(Boolean),
-      role: toLoc(form.role),
-      tagline: toLoc(form.tagline),
-      summary: toLoc(form.summary),
-      course: toLoc(form.course),
-      metrics,
-      team: team.length ? team : null,
-      story: story.length ? story : null,
-      build: build.length ? build : null,
-    });
+  const submit = async (ficar = false) => {
+    if (!form.title.trim() || aGuardar) return;
+    const enviado = form;
+    setAGuardar(true);
+    const gravado = await onSave(paraGravar(enviado), ficar);
+    if (gravado) setGuardado(enviado);
+    setAGuardar(false);
   };
+
+  if (preview) {
+    const edicao: Edicao = {
+      alterar: (campo, valor) => setForm((f) => alterar(f, campo, editLang, valor)),
+      adicionar: (lista) => setForm((f) => adicionar(f, lista)),
+      remover: (item) => setForm((f) => remover(f, item)),
+      enviarImagem: enviarFicheiro,
+      enviarGaleria,
+      ocupado: uploading || galUploading,
+    };
+    return (
+      <AdminPreview
+        project={paraPreview(form, project?.id || slugAtual())}
+        edicao={edicao}
+        lang={editLang}
+        setLang={setEditLang}
+        setAccent={(cor) => update("accent", cor)}
+        setStatus={(s) => update("status", s)}
+        porGuardar={porGuardar}
+        aGuardar={aGuardar}
+        erro={imgError ?? galError}
+        onGuardar={() => submit(true)}
+        onFormulario={() => setPreview(false)}
+        onFechar={sair}
+      />
+    );
+  }
 
   return (
     <div style={{ maxWidth: 880, margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 28, flexWrap: "wrap", gap: 16 }}>
         <div>
-          <button onClick={onCancel} className="mono" style={{ background: "none", border: 0, color: "var(--fg-3)", cursor: "pointer", fontSize: 12, padding: 0, display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+          <button onClick={sair} className="mono" style={{ background: "none", border: 0, color: "var(--fg-3)", cursor: "pointer", fontSize: 12, padding: 0, display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
             <Icon name="chevronLeft" size={12} /> todos os projetos
           </button>
           <h2 style={{ margin: 0, fontSize: 28, fontWeight: 400, letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 12 }}>
@@ -1092,8 +1080,11 @@ function EditView({ project, onSave, onCancel, isNew }: { project: Project | nul
           </h2>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button className="btn" onClick={onCancel}>cancelar</button>
-          <button className="btn btn-primary" onClick={submit}>
+          <button className="btn" onClick={sair}>cancelar</button>
+          <button className="btn" onClick={() => setPreview(true)}>
+            <Icon name="globe" size={14} /> pré-visualizar
+          </button>
+          <button className="btn btn-primary" onClick={() => submit()} disabled={aGuardar}>
             <Icon name="check" size={14} /> {isNew ? (form.status === "hidden" ? "criar como rascunho" : "criar e publicar") : "guardar alterações"}
           </button>
         </div>
@@ -1207,6 +1198,9 @@ function EditView({ project, onSave, onCancel, isNew }: { project: Project | nul
               <>
                 <AField label="url a embeber" hint="tem de permitir iframe">
                   <input className="input mono" value={form.demo_config.url} onChange={(e) => updateDemo({ url: e.target.value })} placeholder="https://…" />
+                </AField>
+                <AField label="vídeo" hint="opcional; se existir, substitui o iframe e o url passa a botão">
+                  <input className="input mono" value={form.demo_config.video} onChange={(e) => updateDemo({ video: e.target.value })} placeholder="/videos/….mp4" />
                 </AField>
                 <AField label="etiqueta" hint="por cima do título, em maiúsculas">
                   <input className="input mono" value={lv(form.demo_config.etiqueta)} onChange={(e) => updateDemo({ etiqueta: withLang(form.demo_config.etiqueta, e.target.value) })} placeholder={ph(form.demo_config.etiqueta, "JOGAR NO BROWSER")} />

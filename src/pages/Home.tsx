@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CvButton from "../components/CvButton";
+import Editavel from "../components/Editavel";
 import Footer from "../components/Footer";
 import Icon from "../components/Icon";
 import SmartLink from "../components/SmartLink";
 import { ProjectThumb } from "../components/thumbs";
-import { loc, type Project } from "../data";
+import { type Project } from "../data";
+import { useEdicao } from "../edicao";
 import { useProjects } from "../projectsStore";
 import { useLang } from "../lang";
 import { useTitulo } from "../seo";
@@ -136,8 +138,9 @@ function ProjectsHeader({ count }: { count: number }) {
 }
 
 // tamanhos: wide (2 colunas), tall (1 coluna x 2 linhas), small (1x1)
-function BentoCard({ project, size }: { project: Project; size: Project["featured"] }) {
-  const { t, lang } = useLang();
+export function BentoCard({ project, size }: { project: Project; size: Project["featured"] }) {
+  const { t } = useLang();
+  const edicao = useEdicao();
   const cardRef = useRef<HTMLElement>(null);
   const [hover, setHover] = useState(false);
 
@@ -202,7 +205,7 @@ function BentoCard({ project, size }: { project: Project; size: Project["feature
         </div>
         <div className="mono" style={{ position: "absolute", top: 12, left: 12, fontSize: 10, color: "var(--fg-2)", letterSpacing: "0.1em", textTransform: "uppercase", display: "flex", alignItems: "center", gap: 8, background: "var(--glass)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", border: "1px solid var(--line)", borderRadius: 6, padding: "4px 8px" }}>
           <span style={{ width: 4, height: 4, borderRadius: 999, background: project.accent }} />
-          {project.year} · {loc(project.role, lang)}
+          <span><Editavel campo={["year"]} valor={project.year} vazio="ano" /> · <Editavel campo={["role"]} valor={project.role} vazio="função" /></span>
         </div>
         <div style={{ position: "absolute", top: 12, right: 12, display: "flex", gap: 6, zIndex: 2 }}>
           {project.github && <QuickLink href={project.github} icon="github" label={t("{p} no GitHub", "{p} on GitHub").replace("{p}", project.title)} hover={hover} />}
@@ -220,6 +223,9 @@ function BentoCard({ project, size }: { project: Project; size: Project["feature
             letterSpacing: "-0.02em",
           }}
         >
+          {edicao ? (
+            <Editavel campo={["title"]} valor={project.title} vazio="título" />
+          ) : (
           <Link to={`/projeto/${project.slug}`} className="card-link" style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {project.title}
             <Icon
@@ -232,21 +238,26 @@ function BentoCard({ project, size }: { project: Project; size: Project["feature
               }}
             />
           </Link>
+          )}
         </h3>
         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: "var(--fg-2)", textWrap: "pretty" }}>
-          {size === "tall" ? loc(project.summary, lang) : loc(project.tagline, lang)}
+          {size === "tall" ? (
+            <Editavel campo={["summary"]} valor={project.summary} vazio="resumo do projeto" />
+          ) : (
+            <Editavel campo={["tagline"]} valor={project.tagline} vazio="frase curta do cartão" />
+          )}
         </p>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
-          {project.tags.slice(0, size === "tall" ? 6 : 4).map((tag) => (
-            <span key={tag} className="tag">{tag}</span>
+          {project.tags.slice(0, size === "tall" ? 6 : 4).map((tag, i) => (
+            <span key={i} className="tag"><Editavel campo={["tags", i]} valor={tag} vazio="tag" /></span>
           ))}
         </div>
         {size !== "small" && project.metrics.length > 0 && (
           <div style={{ marginTop: "auto", display: "grid", gridTemplateColumns: `repeat(${project.metrics.length}, 1fr)`, gap: 12, paddingTop: 18, borderTop: "1px solid var(--line)" }}>
             {project.metrics.map((m, i) => (
               <div key={i}>
-                <div className="mono" style={{ fontSize: 16, color: "var(--fg)", letterSpacing: "-0.02em" }}>{loc(m.value, lang)}</div>
-                <div className="mono" style={{ fontSize: 10, color: "var(--fg-4)", textTransform: "uppercase", letterSpacing: "0.1em", marginTop: 4 }}>{loc(m.label, lang)}</div>
+                <div className="mono" style={{ fontSize: 16, color: "var(--fg)", letterSpacing: "-0.02em" }}><Editavel campo={["metrics", i, "value"]} valor={m.value} vazio="valor" /></div>
+                <div className="mono" style={{ fontSize: 10, color: "var(--fg-4)", textTransform: "uppercase", letterSpacing: "0.1em", marginTop: 4 }}><Editavel campo={["metrics", i, "label"]} valor={m.label} vazio="rótulo" /></div>
               </div>
             ))}
           </div>

@@ -257,10 +257,36 @@ html, body { transition: background var(--t-mid) var(--ease-out), color var(--t-
 .admin-edit { display: grid; grid-template-columns: 1fr 320px; gap: 28px; }
 .admin-row {
   display: grid;
-  grid-template-columns: 32px 2.4fr 1fr 1.4fr 0.9fr 160px;
+  grid-template-columns: 32px 2.4fr 1fr 1.4fr 0.9fr 200px;
   gap: 16px;
   align-items: center;
 }
+
+/* Pré-visualização editável do admin */
+.preview-barra {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 10px 16px; flex-shrink: 0;
+  background: var(--bg-1); border-bottom: 1px solid var(--line);
+}
+.editavel {
+  cursor: text; border-radius: 3px;
+  outline: 1px dashed transparent; outline-offset: 3px;
+  transition: outline-color 140ms var(--ease-out);
+}
+.editavel:hover { outline-color: var(--fg-4); }
+.editavel:focus { outline: 1px solid var(--accent); }
+.editavel:empty::before { content: attr(data-vazio); color: var(--fg-4); }
+.editar-acao { font-size: 11px; align-self: flex-start; justify-self: start; }
+.editar-remover {
+  position: absolute; top: 6px; right: 6px; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; padding: 0;
+  color: var(--fg-3); background: var(--bg-2);
+  border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer;
+}
+.editar-remover.fora { top: -8px; right: -8px; }
+.editar-remover:hover { color: var(--danger); border-color: var(--danger); }
+.tag .editar-remover { position: static; width: 14px; height: 14px; margin-left: 6px; border: 0; background: none; }
 
 /* Tablet / ecrãs médios */
 @media (max-width: 900px) {

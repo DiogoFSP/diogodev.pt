@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { IMAGEM_OMISSAO, cortar, escapar, loc, paginaDaDemo, paginaDoProjeto, paginaSimples, sitemap } from "./og.mjs";
+import { IMAGEM_OMISSAO, cortar, escapar, loc, paginaDaDemo, paginaDoProjeto, paginaSimples, sitemap, slugValido } from "./og.mjs";
 
 const INDEX = await readFile(path.resolve(import.meta.dirname, "..", "index.html"), "utf-8");
 
@@ -50,6 +50,19 @@ describe("paginaDoProjeto", () => {
   it("não deixa aspas do conteúdo partir o atributo", () => {
     const comAspas = paginaDoProjeto(INDEX, { ...PROJETO, title: 'Jogo "Especial" & Cia' }, true);
     expect(meta(comAspas, "og:title")).toBe("Jogo &quot;Especial&quot; &amp; Cia — Diogo Pinto");
+  });
+});
+
+describe("conteúdo hostil vindo da base de dados", () => {
+  it("não interpreta $ no título como padrão de substituição", () => {
+    const html = paginaDoProjeto(INDEX, { ...PROJETO, title: "Custa $1 $& $`" }, true);
+    expect(html).toContain("<title>Custa $1 $&amp; $` — Diogo Pinto</title>");
+    expect(html.match(/<title>/g)).toHaveLength(1);
+  });
+
+  it("só aceita slugs simples, que não saem da pasta dist", () => {
+    expect(["deepsea", "4-in-line", "u-fetch"].every(slugValido)).toBe(true);
+    expect(["../x", "a/b", "", "A", "a--b", ".."].some(slugValido)).toBe(false);
   });
 });
 

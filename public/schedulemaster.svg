@@ -1,169 +1,155 @@
 <svg viewBox="0 0 180 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <!-- Brilho ambiente radial em âmbar dourado e índigo IA -->
-    <radialGradient id="smGlow" cx="0.4" cy="0.25" r="0.95">
-      <stop offset="0%" stop-color="#FFB454" stop-opacity="0.16" />
-      <stop offset="55%" stop-color="#818CF8" stop-opacity="0.07" />
-      <stop offset="100%" stop-color="#FFB454" stop-opacity="0" />
-    </radialGradient>
+  <radialGradient id="smGlow" cx="0.75" cy="0.2" r="0.95">
+  <stop offset="0%" stop-color="#C42A56" stop-opacity="0.34" />
+  <stop offset="100%" stop-color="#C42A56" stop-opacity="0" />
+  </radialGradient>
   </defs>
-
-  <!-- Fundo base escuro da paleta diogodev.pt -->
-  <rect width="180" height="160" fill="#0F0F11" />
-  <rect width="180" height="160" fill="url(#smGlow)" />
-
-  <!-- Janela de aplicação -->
-  <rect x="11" y="9" width="158" height="142" rx="8" fill="#141417" stroke="#26262D" stroke-width="1" />
-
-  <!-- Barra de topo da janela -->
-  <circle cx="21" cy="19.5" r="2.2" fill="#3A3A42" />
-  <circle cx="27.5" cy="19.5" r="2.2" fill="#3A3A42" />
-  <circle cx="34" cy="19.5" r="2.2" fill="#3A3A42" />
-
-  <!-- Pill central com título do projeto -->
-  <rect x="42" y="14.5" width="82" height="10.5" rx="5.25" fill="#0F0F11" stroke="#1F1F24" stroke-width="0.8" />
-  <circle cx="49" cy="19.7" r="1.8" fill="#FFB454" />
-  <text x="54" y="23" font-family="JetBrains Mono, monospace" font-size="5.2" fill="#A1A1AA" letter-spacing="0.02em">schedulemaster</text>
-
-  <!-- Badge AI Core ativo no canto direito -->
-  <rect x="129" y="14.5" width="34" height="10.5" rx="3.5" fill="rgba(255,180,84,0.12)" stroke="#FFB454" stroke-width="0.7" />
-  <circle cx="134.5" cy="19.7" r="1.4" fill="#34D399">
-    <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite" />
-  </circle>
-  <text x="146.5" y="22.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.7" fill="#FFB454" font-weight="600">✦ AI</text>
-
-  <!-- Linha divisória horizontal do cabeçalho -->
-  <line x1="11" y1="27.5" x2="169" y2="27.5" stroke="#1F1F24" stroke-width="0.8" />
-
-  <!-- Linha divisória vertical entre painel de IA e grelha de horários -->
-  <line x1="72" y1="27.5" x2="72" y2="151" stroke="#1F1F24" stroke-width="0.8" />
-
-  <!-- ========================================== -->
-  <!-- PAINEL ESQUERDO: AI CHAT CORE & OTIMIZAÇÃO -->
-  <!-- ========================================== -->
-
-  <!-- Balão de prompt do estudante -->
-  <rect x="15" y="33" width="53" height="23" rx="4" fill="#0F0F11" stroke="#2A2A33" stroke-width="0.8" />
-  <text x="19" y="41" font-family="JetBrains Mono, monospace" font-size="4" fill="#71717A">preferências:</text>
-  <text x="19" y="49.5" font-family="JetBrains Mono, monospace" font-size="4.4" fill="#F4F4F5">"sem 6ª · tardes"</text>
-  <!-- Cursor a piscar -->
-  <rect x="63" y="44.5" width="1.2" height="6" fill="#FFB454">
-    <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" />
-  </rect>
-
-  <!-- Conetor animado de fluxo IA -->
-  <path d="M 41.5 56 V 63" stroke="#FFB454" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.85">
-    <animate attributeName="stroke-dashoffset" values="4;0" dur="1.2s" repeatCount="indefinite" />
-  </path>
-
-  <!-- Balão de resposta do motor de IA -->
-  <rect x="15" y="63" width="53" height="48" rx="4" fill="#171511" stroke="#FFB454" stroke-width="0.8" />
-  <text x="19" y="73.5" font-family="JetBrains Mono, monospace" font-size="4.8" fill="#FFB454" font-weight="700">✦ 0 Conflitos</text>
-  <text x="19" y="81.5" font-family="JetBrains Mono, monospace" font-size="4" fill="#D4D4D8">14 horários válidos</text>
-
-  <!-- Barra de confiança do algoritmo -->
-  <rect x="19" y="86" width="45" height="2.8" rx="1.4" fill="#27272A" />
-  <rect x="19" y="86" width="43" height="2.8" rx="1.4" fill="#FFB454">
-    <animate attributeName="width" values="41;44;41" dur="3s" repeatCount="indefinite" />
-  </rect>
-
-  <text x="19" y="96.5" font-family="JetBrains Mono, monospace" font-size="3.9" fill="#34D399" font-weight="600">✓ 6ª feira livre</text>
-  <text x="19" y="104.5" font-family="JetBrains Mono, monospace" font-size="3.7" fill="#A1A1AA">score: 98.6% · ótimo</text>
-
-  <!-- Chip de arquitetura: OpenAPI & Sincronização -->
-  <rect x="15" y="116.5" width="53" height="15.5" rx="3.5" fill="#0F0F11" stroke="#26262D" stroke-width="0.8" />
-  <circle cx="20.5" cy="124.2" r="1.3" fill="#818CF8" />
-  <text x="24.5" y="126.5" font-family="JetBrains Mono, monospace" font-size="3.8" fill="#71717A">OpenAPI 3.0 · JWT</text>
-  <text x="19" y="141" font-family="JetBrains Mono, monospace" font-size="3.7" fill="#52525B">lock otimista v.2</text>
-
-  <!-- ========================================== -->
-  <!-- PAINEL DIREITO: GRELHA DE HORÁRIO GERADO  -->
-  <!-- ========================================== -->
-
-  <!-- Cabeçalho dos dias da semana -->
-  <text x="88" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.2" fill="#71717A">SEG</text>
-  <text x="104.5" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.2" fill="#71717A">TER</text>
-  <text x="121" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.2" fill="#71717A">QUA</text>
-  <text x="137.5" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.2" fill="#71717A">QUI</text>
-  <text x="155" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.2" fill="#34D399" font-weight="700">SEX</text>
-
-  <!-- Marcadores subtis de hora no bordo esquerdo -->
-  <text x="79" y="49" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3.2" fill="#6B7280">9h</text>
-  <text x="79" y="73" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3.2" fill="#6B7280">11h</text>
-  <text x="79" y="97" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3.2" fill="#6B7280">14h</text>
-  <text x="79" y="121" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3.2" fill="#6B7280">16h</text>
-
-  <!-- Slots vazios de fundo (grelha base) -->
-  <g fill="#101014" stroke="#1D1D23" stroke-width="0.5">
-    <!-- Linha 1 (09h-11h) -->
-    <rect x="81.5" y="40" width="13" height="21" rx="2" />
-    <rect x="98" y="40" width="13" height="21" rx="2" />
-    <rect x="114.5" y="40" width="13" height="21" rx="2" />
-    <rect x="131" y="40" width="13" height="21" rx="2" />
-    <!-- Linha 2 (11h-13h) -->
-    <rect x="81.5" y="64" width="13" height="21" rx="2" />
-    <rect x="98" y="64" width="13" height="21" rx="2" />
-    <rect x="114.5" y="64" width="13" height="21" rx="2" />
-    <rect x="131" y="64" width="13" height="21" rx="2" />
-    <!-- Linha 3 (14h-16h) -->
-    <rect x="81.5" y="88" width="13" height="21" rx="2" />
-    <rect x="98" y="88" width="13" height="21" rx="2" />
-    <rect x="114.5" y="88" width="13" height="21" rx="2" />
-    <rect x="131" y="88" width="13" height="21" rx="2" />
-    <!-- Linha 4 (16h-18h) -->
-    <rect x="81.5" y="112" width="13" height="21" rx="2" />
-    <rect x="98" y="112" width="13" height="21" rx="2" />
-    <rect x="114.5" y="112" width="13" height="21" rx="2" />
-    <rect x="131" y="112" width="13" height="21" rx="2" />
+  <rect x="0" y="0" width="180" height="160" fill="#0F0F11" />
+  <rect x="0" y="0" width="180" height="160" fill="url(#smGlow)" />
+  <g transform="translate(9 14.9) scale(0.9)">
+  <rect x="8" y="9" width="164" height="142" rx="5" fill="#FFFFFF" stroke="#3A3A45" stroke-width="0.8" />
+  <rect x="12.5" y="13" width="8" height="8" rx="1.8" fill="#B01E48" />
+  <text x="16.5" y="18.6" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="700" fill="#FFFFFF">SM</text>
+  <text x="23" y="18.8" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="5" font-weight="600" fill="#18181B">ScheduleMaster</text>
+  <rect x="69" y="12.6" width="65" height="8.8" rx="2" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="70.2" y="13.7" width="20" height="6.6" rx="1.4" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="0.3" />
+  <text x="80.2" y="18.4" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.9" font-weight="600" fill="#18181B">Horário</text>
+  <text x="101.5" y="18.4" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.9" font-weight="500" fill="#71717A">Grupo</text>
+  <text x="121" y="18.4" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.9" font-weight="500" fill="#71717A">Docentes</text>
+  <rect x="140" y="13" width="17" height="8" rx="1.8" fill="#B01E48" />
+  <text x="148.5" y="18.3" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.6" font-weight="600" fill="#FFFFFF">Exportar</text>
+  <circle cx="164" cy="17" r="4" fill="#FBE9EE" />
+  <text x="164" y="18.4" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.6" font-weight="700" fill="#951A3D">DP</text>
+  <line x1="8.4" y1="25" x2="171.6" y2="25" stroke="#E4E4E7" stroke-width="0.5" />
+  <line x1="50" y1="25" x2="50" y2="150.6" stroke="#E4E4E7" stroke-width="0.5" />
+  <line x1="126" y1="25" x2="126" y2="150.6" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="11.5" y="32" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.9" font-weight="500" fill="#71717A">Horários gerados</text>
+  <rect x="11" y="35.5" width="36" height="8.6" rx="1.6" fill="#F5D5DE" stroke="#D6577A" stroke-width="0.5" />
+  <text x="13.5" y="41.2" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#18181B">Opção A</text>
+  <text x="44.8" y="41.1" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3.5" font-weight="500" fill="#951A3D">98%</text>
+  <rect x="11" y="46" width="36" height="8.6" rx="1.6" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="13.5" y="51.7" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#52525B">Opção B</text>
+  <text x="44.8" y="51.6" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3.5" font-weight="500" fill="#951A3D">94%</text>
+  <rect x="11" y="56.5" width="36" height="8.6" rx="1.6" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="13.5" y="62.2" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#52525B">Opção C</text>
+  <text x="44.8" y="62.1" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3.5" font-weight="500" fill="#951A3D">91%</text>
+  <rect x="11" y="68.5" width="36" height="8" rx="1.6" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="29" y="73.8" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.7" font-weight="600" fill="#52525B">Guardar</text>
+  <line x1="8.4" y1="91" x2="50" y2="91" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="11.5" y="98" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.9" font-weight="500" fill="#71717A">Disciplinas (5)</text>
+  <rect x="11" y="101" width="36" height="7.8" rx="1.4" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="13" y="102.6" width="1.3" height="4.6" rx="0.6" fill="#2563EB" />
+  <text x="16.2" y="106.3" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.8" font-weight="600" fill="#18181B">GPS</text>
+  <text x="44.8" y="106.2" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3" font-weight="400" fill="#A1A1AA">6 ECTS</text>
+  <rect x="11" y="110.3" width="36" height="7.8" rx="1.4" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="13" y="111.9" width="1.3" height="4.6" rx="0.6" fill="#7C3AED" />
+  <text x="16.2" y="115.6" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.8" font-weight="600" fill="#18181B">PD</text>
+  <text x="44.8" y="115.5" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3" font-weight="400" fill="#A1A1AA">6 ECTS</text>
+  <rect x="11" y="119.6" width="36" height="7.8" rx="1.4" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="13" y="121.2" width="1.3" height="4.6" rx="0.6" fill="#0D9488" />
+  <text x="16.2" y="124.9" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.8" font-weight="600" fill="#18181B">PWEB</text>
+  <text x="44.8" y="124.8" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3" font-weight="400" fill="#A1A1AA">6 ECTS</text>
+  <rect x="11" y="128.9" width="36" height="7.8" rx="1.4" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="13" y="130.5" width="1.3" height="4.6" rx="0.6" fill="#F59E0B" />
+  <text x="16.2" y="134.2" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.8" font-weight="600" fill="#18181B">ED</text>
+  <text x="44.8" y="134.1" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3" font-weight="400" fill="#A1A1AA">6 ECTS</text>
+  <rect x="11" y="138.2" width="36" height="7.8" rx="1.4" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="13" y="139.8" width="1.3" height="4.6" rx="0.6" fill="#DB2777" />
+  <text x="16.2" y="143.5" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.8" font-weight="600" fill="#18181B">IC</text>
+  <text x="44.8" y="143.4" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3" font-weight="400" fill="#A1A1AA">6 ECTS</text>
+  <rect x="50.25" y="25.25" width="75.5" height="9.5" fill="#FAFAFA" />
+  <line x1="50" y1="35" x2="126" y2="35" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="65.7" y="31.6" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#18181B">Seg</text>
+  <line x1="59" y1="25" x2="59" y2="150.6" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="79.1" y="31.6" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#18181B">Ter</text>
+  <line x1="72.4" y1="25" x2="72.4" y2="150.6" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="92.5" y="31.6" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#18181B">Qua</text>
+  <line x1="85.8" y1="25" x2="85.8" y2="150.6" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="105.9" y="31.6" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#18181B">Qui</text>
+  <line x1="99.2" y1="25" x2="99.2" y2="150.6" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="119.3" y="31.6" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#951A3D">Sex</text>
+  <line x1="112.6" y1="25" x2="112.6" y2="150.6" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="54.6" y="43.25" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="2.6" font-weight="400" fill="#71717A">08:30</text>
+  <text x="54.6" y="57.75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="2.6" font-weight="400" fill="#71717A">09:30</text>
+  <line x1="50" y1="49.5" x2="126" y2="49.5" stroke="#F4F4F5" stroke-width="0.5" />
+  <text x="54.6" y="72.25" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="2.6" font-weight="400" fill="#71717A">10:30</text>
+  <line x1="50" y1="64" x2="126" y2="64" stroke="#F4F4F5" stroke-width="0.5" />
+  <text x="54.6" y="86.75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="2.6" font-weight="400" fill="#71717A">11:30</text>
+  <line x1="50" y1="78.5" x2="126" y2="78.5" stroke="#F4F4F5" stroke-width="0.5" />
+  <text x="54.6" y="101.25" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="2.6" font-weight="400" fill="#71717A">12:30</text>
+  <line x1="50" y1="93" x2="126" y2="93" stroke="#F4F4F5" stroke-width="0.5" />
+  <text x="54.6" y="115.75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="2.6" font-weight="400" fill="#71717A">13:30</text>
+  <line x1="50" y1="107.5" x2="126" y2="107.5" stroke="#F4F4F5" stroke-width="0.5" />
+  <text x="54.6" y="130.25" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="2.6" font-weight="400" fill="#71717A">14:30</text>
+  <line x1="50" y1="122" x2="126" y2="122" stroke="#F4F4F5" stroke-width="0.5" />
+  <text x="54.6" y="144.75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="2.6" font-weight="400" fill="#71717A">15:30</text>
+  <line x1="50" y1="136.5" x2="126" y2="136.5" stroke="#F4F4F5" stroke-width="0.5" />
+  <rect x="59.7" y="35.6" width="12" height="27.8" rx="1.2" fill="#DBEAFE" stroke="#93C5FD" stroke-width="0.4" />
+  <rect x="59.7" y="35.6" width="1.1" height="27.8" rx="0.5" fill="#2563EB" />
+  <text x="61.7" y="39.9" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="700" fill="#172554">GPS</text>
+  <text x="61.7" y="43.9" font-family="JetBrains Mono, monospace" font-size="2.89" font-weight="400" fill="#172554">T1</text>
+  <rect x="59.7" y="64.6" width="12" height="27.8" rx="1.2" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="0.4" />
+  <rect x="59.7" y="64.6" width="1.1" height="27.8" rx="0.5" fill="#7C3AED" />
+  <text x="61.7" y="68.9" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="700" fill="#2E1065">PD</text>
+  <text x="61.7" y="72.9" font-family="JetBrains Mono, monospace" font-size="2.89" font-weight="400" fill="#2E1065">TP2</text>
+  <rect x="73.1" y="50.1" width="12" height="27.8" rx="1.2" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="0.4" />
+  <rect x="73.1" y="50.1" width="1.1" height="27.8" rx="0.5" fill="#0D9488" />
+  <text x="75.1" y="54.4" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="700" fill="#042F2E">PWEB</text>
+  <text x="75.1" y="58.4" font-family="JetBrains Mono, monospace" font-size="2.89" font-weight="400" fill="#042F2E">P3</text>
+  <rect x="73.1" y="79.1" width="12" height="27.8" rx="1.2" fill="#FCE7F3" stroke="#F9A8D4" stroke-width="0.4" />
+  <rect x="73.1" y="79.1" width="1.1" height="27.8" rx="0.5" fill="#DB2777" />
+  <text x="75.1" y="83.4" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="700" fill="#500724">IC</text>
+  <text x="75.1" y="87.4" font-family="JetBrains Mono, monospace" font-size="2.89" font-weight="400" fill="#500724">T1</text>
+  <rect x="86.5" y="35.6" width="12" height="27.8" rx="1.2" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="0.4" />
+  <rect x="86.5" y="35.6" width="1.1" height="27.8" rx="0.5" fill="#7C3AED" />
+  <text x="88.5" y="39.9" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="700" fill="#2E1065">PD</text>
+  <text x="88.5" y="43.9" font-family="JetBrains Mono, monospace" font-size="2.89" font-weight="400" fill="#2E1065">T1</text>
+  <rect x="86.5" y="64.6" width="12" height="27.8" rx="1.2" fill="#FEF3C7" stroke="#FCD34D" stroke-width="0.4" />
+  <rect x="86.5" y="64.6" width="1.1" height="27.8" rx="0.5" fill="#F59E0B" />
+  <text x="88.5" y="68.9" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="700" fill="#451A03">ED</text>
+  <text x="88.5" y="72.9" font-family="JetBrains Mono, monospace" font-size="2.89" font-weight="400" fill="#451A03">P2</text>
+  <rect x="99.9" y="35.6" width="12" height="27.8" rx="1.2" fill="#FEF3C7" stroke="#FCD34D" stroke-width="0.4" />
+  <rect x="99.9" y="35.6" width="1.1" height="27.8" rx="0.5" fill="#F59E0B" />
+  <text x="101.9" y="39.9" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="700" fill="#451A03">ED</text>
+  <text x="101.9" y="43.9" font-family="JetBrains Mono, monospace" font-size="2.89" font-weight="400" fill="#451A03">T1</text>
+  <rect x="99.9" y="64.6" width="12" height="42.3" rx="1.2" fill="#DBEAFE" stroke="#93C5FD" stroke-width="0.4" />
+  <rect x="99.9" y="64.6" width="1.1" height="42.3" rx="0.5" fill="#2563EB" />
+  <text x="101.9" y="68.9" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="700" fill="#172554">GPS</text>
+  <text x="101.9" y="72.9" font-family="JetBrains Mono, monospace" font-size="2.89" font-weight="400" fill="#172554">P1</text>
+  <rect x="113.5" y="36" width="11.4" height="114" rx="1.4" fill="#FDF2F5" stroke="#D6577A" stroke-width="0.5" stroke-dasharray="2 1.6" />
+  <text x="119.3" y="94" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.8" font-weight="600" fill="#951A3D">livre</text>
+  <circle cx="130.5" cy="30.2" r="1.4" fill="#34D399"><animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite" /></circle>
+  <text x="133.8" y="31.7" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#18181B">Schedule Copilot</text>
+  <line x1="126" y1="35" x2="171.6" y2="35" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="134" y="39" width="35" height="14.5" rx="2.4" fill="#B01E48" />
+  <text x="137" y="45" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.8" font-weight="400" fill="#FFFFFF">sextas livres e</text>
+  <text x="137" y="50" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.8" font-weight="400" fill="#FFFFFF">aulas de manhã</text>
+  <rect x="129" y="57" width="36" height="24" rx="2.4" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="132" y="63.2" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.3" font-weight="600" fill="#71717A">Preferências ativas</text>
+  <text x="132" y="69.6" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.6" font-weight="500" fill="#047857">Sextas sem aulas</text>
+  <text x="132" y="75.8" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.6" font-weight="500" fill="#047857">Priorizar manhãs</text>
+  <rect x="129" y="85" width="13" height="6.4" rx="2.2" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <circle cx="132.6" cy="88.2" r="0.9" fill="#A1A1AA"><animate attributeName="opacity" values="1;0.3;1" dur="1.2s" begin="0s" repeatCount="indefinite" /></circle>
+  <circle cx="135.5" cy="88.2" r="0.9" fill="#A1A1AA"><animate attributeName="opacity" values="1;0.3;1" dur="1.2s" begin="0.2s" repeatCount="indefinite" /></circle>
+  <circle cx="138.4" cy="88.2" r="0.9" fill="#A1A1AA"><animate attributeName="opacity" values="1;0.3;1" dur="1.2s" begin="0.4s" repeatCount="indefinite" /></circle>
+  <line x1="126" y1="101" x2="171.6" y2="101" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="129.5" y="107.5" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.7" font-weight="500" fill="#71717A">Critérios</text>
+  <text x="168.5" y="107.5" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="3.1" font-weight="500" fill="#951A3D">2 ativos</text>
+  <rect x="129" y="110" width="40" height="5.8" rx="1.2" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="130.6" y="111.3" width="3.2" height="3.2" rx="0.7" fill="#B01E48" />
+  <path d="M 131.3 112.9 l 0.7 0.8 l 1.2 -1.5" fill="none" stroke="#FFFFFF" stroke-width="0.6" />
+  <text x="135.6" y="114.2" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="500" fill="#52525B">Sextas sem aulas</text>
+  <rect x="129" y="117" width="40" height="5.8" rx="1.2" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="130.6" y="118.3" width="3.2" height="3.2" rx="0.7" fill="#B01E48" />
+  <path d="M 131.3 119.9 l 0.7 0.8 l 1.2 -1.5" fill="none" stroke="#FFFFFF" stroke-width="0.6" />
+  <text x="135.6" y="121.2" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.4" font-weight="500" fill="#52525B">Priorizar manhãs</text>
+  <rect x="129" y="125.5" width="40" height="8.4" rx="1.8" fill="#B01E48" />
+  <text x="149" y="131" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="4" font-weight="600" fill="#FFFFFF">Gerar horário</text>
+  <line x1="126" y1="137.5" x2="171.6" y2="137.5" stroke="#E4E4E7" stroke-width="0.5" />
+  <rect x="129" y="140.5" width="26" height="7.4" rx="1.6" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="0.5" />
+  <text x="131.2" y="145.4" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.3" font-weight="400" fill="#A1A1AA">Conversa…</text>
+  <rect x="157" y="140.5" width="12" height="7.4" rx="1.6" fill="#B01E48" />
+  <text x="163" y="145.4" text-anchor="middle" font-family="Hanken Grotesk, Inter, system-ui, sans-serif" font-size="3.2" font-weight="600" fill="#FFFFFF">Enviar</text>
   </g>
-
-  <!-- ========================================== -->
-  <!-- AULAS ALOCADAS SEM CONFLITOS (DADOS REAIS) -->
-  <!-- ========================================== -->
-
-  <!-- SEG 09:00 — GPS (Gestão de Projetos de Software) -->
-  <rect x="81.5" y="40" width="13" height="21" rx="2.5" fill="#FFB454" />
-  <text x="88" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.3" fill="#141417" font-weight="700">GPS</text>
-  <text x="88" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="3.1" fill="#3A2810">T1</text>
-
-  <!-- SEG 14:00 — SO (Sistemas Operativos) -->
-  <rect x="81.5" y="88" width="13" height="21" rx="2.5" fill="#38BDF8" />
-  <text x="88" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.3" fill="#0C2538" font-weight="700">SO</text>
-  <text x="88" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="3.1" fill="#0C2538">PL</text>
-
-  <!-- TER 11:00 — PD (Programação Distribuída) -->
-  <rect x="98" y="64" width="13" height="21" rx="2.5" fill="#A78BFA" />
-  <text x="104.5" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.3" fill="#241344" font-weight="700">PD</text>
-  <text x="104.5" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="3.1" fill="#241344">TP</text>
-
-  <!-- TER 16:00 — ES (Engenharia de Software) -->
-  <rect x="98" y="112" width="13" height="21" rx="2.5" fill="#F472B6" />
-  <text x="104.5" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.3" fill="#3A0F25" font-weight="700">ES</text>
-  <text x="104.5" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="3.1" fill="#3A0F25">T1</text>
-
-  <!-- QUA 09:00 — IA (Inteligência Artificial) -->
-  <rect x="114.5" y="40" width="13" height="21" rx="2.5" fill="#6EE7A8" />
-  <text x="121" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.3" fill="#0A3320" font-weight="700">IA</text>
-  <text x="121" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="3.1" fill="#0A3320">T1</text>
-
-  <!-- QUA 14:00 — PD Lab -->
-  <rect x="114.5" y="88" width="13" height="21" rx="2.5" fill="#A78BFA" />
-  <text x="121" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.3" fill="#241344" font-weight="700">PD</text>
-  <text x="121" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="3.1" fill="#241344">PL</text>
-
-  <!-- QUI 11:00 às 15:00 — GPS Laboratório (bloco duplo expandido com pulso subtil) -->
-  <rect x="131" y="64" width="13" height="45" rx="2.5" fill="#FFB454">
-    <animate attributeName="fill-opacity" values="1;0.86;1" dur="2.4s" repeatCount="indefinite" />
-  </rect>
-  <text x="137.5" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.3" fill="#141417" font-weight="700">GPS</text>
-  <text x="137.5" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="3.2" fill="#3A2810" font-weight="600">LAB</text>
-
-  <!-- SEXTA-FEIRA: 100% LIVRE DE AULAS (Objetivo da IA Cumprido!) -->
-  <rect x="147.5" y="40" width="15" height="93" rx="3" fill="rgba(52,211,153,0.06)" stroke="#34D399" stroke-width="0.8" stroke-dasharray="3 2">
-    <animate attributeName="stroke-opacity" values="0.75;0.25;0.75" dur="3s" repeatCount="indefinite" />
-  </rect>
-  <circle cx="155" cy="79" r="4.2" fill="rgba(52,211,153,0.18)" />
-  <text x="155" y="80.8" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="5" fill="#34D399">✓</text>
-  <rect x="149" y="88" width="12" height="6.5" rx="2" fill="#141417" />
-  <text x="155" y="92.8" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="3.3" fill="#34D399" font-weight="700" letter-spacing="0.04em">LIVRE</text>
 </svg>

@@ -13,7 +13,8 @@ function hasControlChars(value: string): boolean {
 
 export function isSafeInternalPath(path: string): boolean {
   const value = path.trim();
-  return value.startsWith("/") && !value.startsWith("//") && !hasControlChars(value);
+  // "/\\dominio" também é tratado pelo browser como link externo
+  return /^\/(?![\\/])/.test(value) && !hasControlChars(value);
 }
 
 export function sanitizeExternalUrl(raw: string, policy: UrlPolicy = {}): string | null {

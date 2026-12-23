@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { SITE, paginaDaDemo, paginaDoProjeto, paginaSimples, sitemap } from "./og.mjs";
+import { SITE, paginaDaDemo, paginaDoProjeto, paginaSimples, sitemap, slugValido } from "./og.mjs";
 import { gerarImagens } from "./gerar-thumbs.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
@@ -30,7 +30,8 @@ if (!url || !chave) {
 
 const resposta = await fetch(
   `${url}/rest/v1/projects?select=id,slug,title,summary,tagline,image,gallery,status,demo_config&status=eq.published`,
-  { headers: { apikey: chave, Authorization: `Bearer ${chave}` } }
+  // só a chave antiga (JWT) pode ir no Authorization; a sb_publishable_ é recusada lá
+  { headers: { apikey: chave, ...(chave.startsWith("eyJ") && { Authorization: `Bearer ${chave}` }) } }
 );
 if (!resposta.ok) {
   console.error(`[og] o Supabase respondeu ${resposta.status} — a abortar o build`);
@@ -38,6 +39,11 @@ if (!resposta.ok) {
 }
 
 const projetos = await resposta.json();
+const maus = projetos.filter((p) => !slugValido(p.slug));
+if (maus.length) {
+  console.error(`[og] slugs inválidos: ${maus.map((p) => JSON.stringify(p.slug)).join(", ")} — a abortar o build`);
+  process.exit(1);
+}
 const base = await readFile(path.join(DIST, "index.html"), "utf-8");
 
 const imagens = await gerarImagens(projetos);

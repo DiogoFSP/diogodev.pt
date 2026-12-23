@@ -127,9 +127,10 @@ export default function Contact() {
     }
 
     // regista a mensagem (BD ou local) sem bloquear o envio por email
+    let registada = false;
     try {
       await addMessage({ name: form.name.trim(), email: form.email.trim(), subject: form.subject.trim(), message: form.message.trim() });
-      sendConfirmation({ name: form.name.trim(), email: form.email.trim(), subject: form.subject.trim(), message: form.message.trim(), lang });
+      registada = true;
     } catch { /* o email via Web3Forms continua a ser a entrega principal */ }
 
     if (FORM_CONFIGURED) {
@@ -161,6 +162,9 @@ export default function Contact() {
     } else {
       await new Promise((r) => setTimeout(r, 700));
     }
+
+    // só confirma ao visitante depois de o email me ter chegado
+    if (registada) sendConfirmation({ email: form.email.trim(), message: form.message.trim() });
 
     try { localStorage.setItem(LAST_SENT_KEY, String(Date.now())); } catch { /* sem storage, sem cooldown */ }
     setSending(false);

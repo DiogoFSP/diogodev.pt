@@ -18,7 +18,7 @@ export type DemoPasso = {
   minimoColuna?: number;
 };
 export type DemoConfig =
-  | { tipo: "embebido"; etiqueta: Localized; titulo: Localized; intro: Localized; url: string }
+  | { tipo: "embebido"; etiqueta: Localized; titulo: Localized; intro: Localized; url: string; video?: string }
   | { tipo: "guia"; titulo: Localized; intro: Localized; passos: DemoPasso[]; fonte?: DemoBloco | null };
 
 export type Project = {

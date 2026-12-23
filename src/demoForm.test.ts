@@ -38,6 +38,7 @@ const GUIA: DemoConfig = {
 describe("ida e volta pelo editor do admin", () => {
   it.each([
     ["embebido", EMBEBIDO],
+    ["embebido com vídeo", { ...EMBEBIDO, video: "/videos/schedulemaster.mp4" }],
     ["guia", GUIA],
   ])("não altera uma demo do tipo %s", (_nome, demo) => {
     expect(fromDemoForm(toDemoForm(demo))).toEqual(demo);

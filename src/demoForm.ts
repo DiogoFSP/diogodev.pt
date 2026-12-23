@@ -11,10 +11,14 @@ export function toPair(v?: Localized): LocPair {
   return { pt: pickPt(v), en: v != null && typeof v === "object" ? (v.en ?? "") : "" };
 }
 
-// EN vazio ou igual ao PT grava como string única; senão grava bilingue
+export const temTexto = (p: LocPair) => !!(p.pt.trim() || p.en.trim());
+
+// só um idioma preenchido, ou iguais, grava como string única (serve para os
+// dois no site); senão grava bilingue
 export function toLoc(p: LocPair): Localized {
   const pt = p.pt.trim();
   const en = p.en.trim();
+  if (!pt) return en;
   return en && en !== pt ? { pt, en } : pt;
 }
 
@@ -26,6 +30,7 @@ export type DemoForm = {
   intro: LocPair;
   etiqueta: LocPair;
   url: string;
+  video: string;
   passos: DemoPassoForm[];
   fonte: DemoBlocoForm;
 };
@@ -48,12 +53,13 @@ export function toDemoForm(d?: Project["demo_config"]): DemoForm {
     intro: { pt: "", en: "" },
     etiqueta: { pt: "", en: "" },
     url: "",
+    video: "",
     passos: [],
     fonte: BLOCO_VAZIO(),
   };
   if (!d) return vazio;
   const comum = { ...vazio, tipo: d.tipo, titulo: toPair(d.titulo), intro: toPair(d.intro) };
-  if (d.tipo === "embebido") return { ...comum, etiqueta: toPair(d.etiqueta), url: d.url };
+  if (d.tipo === "embebido") return { ...comum, etiqueta: toPair(d.etiqueta), url: d.url, video: d.video ?? "" };
   return {
     ...comum,
     passos: d.passos.map((p) => ({
@@ -77,6 +83,7 @@ export function fromDemoForm(f: DemoForm): DemoConfig | null {
       titulo: toLoc(f.titulo),
       intro: toLoc(f.intro),
       url: f.url.trim(),
+      ...(f.video.trim() ? { video: f.video.trim() } : {}),
     };
   }
   const passos = f.passos
@@ -86,11 +93,11 @@ export function fromDemoForm(f: DemoForm): DemoConfig | null {
       descricao: toLoc(p.descricao),
       ...(p.minimoColuna ? { minimoColuna: p.minimoColuna } : {}),
       blocos: p.blocos
-        .filter((b) => b.cmd.pt.trim())
+        .filter((b) => temTexto(b.cmd))
         .map((b) => ({ label: toLoc(b.label), cmd: toLoc(b.cmd) })),
     }))
     .filter((p) => p.blocos.length > 0);
   if (passos.length === 0) return null;
-  const fonte = f.fonte.cmd.pt.trim() ? { label: toLoc(f.fonte.label), cmd: toLoc(f.fonte.cmd) } : null;
+  const fonte = temTexto(f.fonte.cmd) ? { label: toLoc(f.fonte.label), cmd: toLoc(f.fonte.cmd) } : null;
   return { tipo: "guia", titulo: toLoc(f.titulo), intro: toLoc(f.intro), passos, fonte };
 }

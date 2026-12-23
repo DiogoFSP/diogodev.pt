@@ -21,9 +21,26 @@ async function carregarRenderizador() {
   return import(`file://${saida.replace(/\\/g, "/")}`);
 }
 
+const MAX_BYTES = 10 * 1024 * 1024;
+
+// só imagens do próprio armazenamento ou embutidas; nunca outro endereço
+export function imagemPermitida(url) {
+  if (/^data:image\//i.test(url)) return true;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname.endsWith(".supabase.co") && u.pathname.startsWith("/storage/v1/object/public/");
+  } catch {
+    return false;
+  }
+}
+
 async function descarregar(url) {
-  const r = await fetch(url);
-  if (!r.ok) return null;
+  if (!imagemPermitida(url)) {
+    console.warn("[og] imagem fora do armazenamento do site — ignorada");
+    return null;
+  }
+  const r = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(15000) }).catch(() => null);
+  if (!r?.ok || Number(r.headers.get("content-length") || 0) > MAX_BYTES) return null;
   const tipo = r.headers.get("content-type") || "";
   const bytes = Buffer.from(await r.arrayBuffer());
   return { tipo, bytes };

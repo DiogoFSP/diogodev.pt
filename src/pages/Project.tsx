@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import Editavel, { BotaoAdicionar, BotaoImagem, BotaoRemover, LinkEditavel } from "../components/Editavel";
 import Footer from "../components/Footer";
 import Icon from "../components/Icon";
 import SmartLink from "../components/SmartLink";
 import { ProjectThumb } from "../components/thumbs";
 import { loc, type Project as ProjectData } from "../data";
+import { useEdicao } from "../edicao";
 import { useProjects, usePausarAtualizacoes } from "../projectsStore";
 import { useLang } from "../lang";
 import { useTitulo } from "../seo";
@@ -36,6 +38,12 @@ export default function Project() {
     );
   }
 
+  return <ProjectPage project={project} />;
+}
+
+export function ProjectPage({ project }: { project: ProjectData }) {
+  const { t } = useLang();
+  const edicao = useEdicao();
   return (
     <main style={{ animation: "fadeIn 380ms var(--ease-out)" }}>
       {/* voltar */}
@@ -56,7 +64,7 @@ export default function Project() {
 
       {project.story && <StorySection project={project} />}
       {project.build && <BuildSection project={project} />}
-      {project.gallery && project.gallery.length > 0 && <GallerySection project={project} />}
+      {project.gallery && (project.gallery.length > 0 || edicao) && <GallerySection project={project} />}
       {project.team && <TeamStrip project={project} />}
 
       <UpNext current={project} />
@@ -66,21 +74,21 @@ export default function Project() {
 }
 
 function Header({ project }: { project: ProjectData }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   return (
     <section style={{ padding: "32px 0 48px" }}>
       <div className="container project-hero">
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div className="mono" style={{ fontSize: 11, color: "var(--fg-4)", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 18, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
             <span style={{ width: 6, height: 6, borderRadius: 999, background: project.accent }} />
-            {project.year} · {loc(project.role, lang)}
-            <span style={{ color: "var(--fg-3)" }}>· {loc(project.course, lang)}</span>
+            <span><Editavel campo={["year"]} valor={project.year} vazio="ano" /> · <Editavel campo={["role"]} valor={project.role} vazio="função" /></span>
+            <span style={{ color: "var(--fg-3)" }}>· <Editavel campo={["course"]} valor={project.course} vazio="cadeira" /></span>
           </div>
           <h1 style={{ fontSize: "clamp(48px, 6vw, 88px)", lineHeight: 0.96, letterSpacing: "-0.04em", fontWeight: 400, margin: 0 }}>
-            {project.title}
+            <Editavel campo={["title"]} valor={project.title} vazio="título" />
           </h1>
           <p style={{ fontSize: 20, color: "var(--fg-2)", lineHeight: 1.5, marginTop: 24, marginBottom: 0, textWrap: "pretty", maxWidth: 560 }}>
-            {loc(project.summary, lang)}
+            <Editavel campo={["summary"]} valor={project.summary} vazio="resumo do projeto" />
           </p>
           <div style={{ display: "flex", gap: 8, marginTop: 32, flexWrap: "wrap" }}>
             {project.demo && (
@@ -94,6 +102,8 @@ function Header({ project }: { project: ProjectData }) {
               </SmartLink>
             )}
           </div>
+          <LinkEditavel rotulo="github" campo={["github"]} valor={project.github ?? ""} />
+          {!project.demo_config && <LinkEditavel rotulo="demo" campo={["demo"]} valor={project.demo ?? ""} />}
         </div>
 
         {/* miniatura */}
@@ -107,6 +117,7 @@ function Header({ project }: { project: ProjectData }) {
             <span style={{ width: 9, height: 9, borderRadius: 999, background: "var(--bg-3)" }} />
             <span style={{ width: 9, height: 9, borderRadius: 999, background: "var(--bg-3)" }} />
           </div>
+          <div style={{ position: "absolute", bottom: 12, right: 12 }}><BotaoImagem /></div>
         </div>
       </div>
     </section>
@@ -114,20 +125,27 @@ function Header({ project }: { project: ProjectData }) {
 }
 
 function MetricsStrip({ project }: { project: ProjectData }) {
-  const { lang } = useLang();
   return (
     <div className="container" style={{ marginBottom: 64 }}>
       <div className="metrics-strip" style={{ "--cols": project.metrics.length + 1 } as React.CSSProperties}>
         {project.metrics.map((m, i) => (
-          <div key={i} style={{ padding: "20px 24px", borderRight: "1px solid var(--line)" }}>
-            <div className="mono" style={{ fontSize: 10, color: "var(--fg-4)", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 8 }}>{loc(m.label, lang)}</div>
-            <div style={{ fontSize: 28, fontWeight: 300, letterSpacing: "-0.02em" }}>{loc(m.value, lang)}</div>
+          <div key={i} style={{ position: "relative", padding: "20px 24px", borderRight: "1px solid var(--line)" }}>
+            <div className="mono" style={{ fontSize: 10, color: "var(--fg-4)", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 8 }}><Editavel campo={["metrics", i, "label"]} valor={m.label} vazio="rótulo" /></div>
+            <div style={{ fontSize: 28, fontWeight: 300, letterSpacing: "-0.02em" }}><Editavel campo={["metrics", i, "value"]} valor={m.value} vazio="valor" /></div>
+            <BotaoRemover item={["metrics", i]} title="remover métrica" />
           </div>
         ))}
         <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
           <div className="mono" style={{ fontSize: 10, color: "var(--fg-4)", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 8 }}>stack</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-            {project.tags.map((tg) => <span key={tg} className="tag">{tg}</span>)}
+            {project.tags.map((tg, i) => (
+              <span key={i} className="tag">
+                <Editavel campo={["tags", i]} valor={tg} vazio="tag" />
+                <BotaoRemover item={["tags", i]} title="remover tag" />
+              </span>
+            ))}
+            <BotaoAdicionar lista={["tags"]}>tag</BotaoAdicionar>
+            {project.metrics.length < 3 && <BotaoAdicionar lista={["metrics"]}>métrica</BotaoAdicionar>}
           </div>
         </div>
       </div>
@@ -149,7 +167,7 @@ function SectionShell({ label, children }: { label: string; children: React.Reac
 }
 
 function StorySection({ project }: { project: ProjectData }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   return (
     <SectionShell label={t("a história", "the story")}>
       <div style={{ position: "relative" }}>
@@ -158,32 +176,36 @@ function StorySection({ project }: { project: ProjectData }) {
           <div key={i} style={{ position: "relative", marginBottom: i < project.story!.length - 1 ? 56 : 0 }}>
             <div style={{ position: "absolute", left: -38, top: 8, width: 13, height: 13, borderRadius: 999, background: "var(--bg)", border: `2px solid ${project.accent}`, boxShadow: `0 0 12px ${project.accent}66` }} />
             <div className="mono" style={{ fontSize: 10, color: project.accent, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 8 }}>
-              {loc(step.kind, lang)} · {String(i + 1).padStart(2, "0")}
+              <Editavel campo={["story", i, "kind"]} valor={step.kind} vazio="etiqueta" /> · {String(i + 1).padStart(2, "0")}
             </div>
-            <h3 style={{ fontSize: 26, fontWeight: 400, letterSpacing: "-0.02em", margin: "0 0 12px" }}>{loc(step.title, lang)}</h3>
-            <p style={{ fontSize: 15, lineHeight: 1.65, color: "var(--fg-2)", margin: 0, maxWidth: 640, textWrap: "pretty" }}>{loc(step.body, lang)}</p>
+            <h3 style={{ fontSize: 26, fontWeight: 400, letterSpacing: "-0.02em", margin: "0 0 12px" }}><Editavel campo={["story", i, "title"]} valor={step.title} vazio="título do passo" /></h3>
+            <p style={{ fontSize: 15, lineHeight: 1.65, color: "var(--fg-2)", margin: 0, maxWidth: 640, textWrap: "pretty" }}><Editavel campo={["story", i, "body"]} valor={step.body} vazio="texto do passo" /></p>
+            <BotaoRemover item={["story", i]} title="remover passo" />
           </div>
         ))}
       </div>
+      <BotaoAdicionar lista={["story"]}>passo</BotaoAdicionar>
     </SectionShell>
   );
 }
 
 function BuildSection({ project }: { project: ProjectData }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   return (
     <SectionShell label={t("como está feito", "how it's built")}>
       <div className="build-grid">
         {project.build!.map((b, i) => (
-          <div key={i} className="hover-glow" style={{ background: "var(--bg-1)", border: "1px solid var(--line)", borderRadius: "var(--r-lg)", padding: "22px 24px" }}>
+          <div key={i} className="hover-glow" style={{ position: "relative", background: "var(--bg-1)", border: "1px solid var(--line)", borderRadius: "var(--r-lg)", padding: "22px 24px" }}>
             <h3 style={{ fontSize: 17, fontWeight: 500, letterSpacing: "-0.01em", margin: "0 0 10px", display: "flex", alignItems: "center", gap: 10 }}>
               <Icon name="layers" size={15} style={{ color: project.accent }} />
-              {loc(b.title, lang)}
+              <Editavel campo={["build", i, "title"]} valor={b.title} vazio="título" />
             </h3>
-            <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "var(--fg-2)", margin: 0, textWrap: "pretty" }}>{loc(b.body, lang)}</p>
+            <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "var(--fg-2)", margin: 0, textWrap: "pretty" }}><Editavel campo={["build", i, "body"]} valor={b.body} vazio="descrição" /></p>
+            <BotaoRemover item={["build", i]} title="remover ponto" />
           </div>
         ))}
       </div>
+      <BotaoAdicionar lista={["build"]}>ponto</BotaoAdicionar>
     </SectionShell>
   );
 }
@@ -211,8 +233,8 @@ function GallerySection({ project }: { project: ProjectData }) {
     <SectionShell label={t("galeria", "gallery")}>
       <div className="gallery-grid">
         {images.map((src, i) => (
+          <div key={src} style={{ position: "relative", display: "grid" }}>
           <button
-            key={src}
             type="button"
             onClick={() => setOpen(i)}
             className="hover-glow"
@@ -221,8 +243,11 @@ function GallerySection({ project }: { project: ProjectData }) {
           >
             <img src={src} alt={`${project.title} — ${i + 1}`} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
           </button>
+          <BotaoRemover item={["gallery", i]} title="remover imagem" />
+          </div>
         ))}
       </div>
+      <BotaoImagem galeria />
 
       {open !== null && (
         <div
@@ -271,11 +296,13 @@ function TeamStrip({ project }: { project: ProjectData }) {
   return (
     <SectionShell label={t("equipa", "team")}>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        {project.team!.map((name) => (
-          <span key={name} className="tag" style={{ fontSize: 12, padding: "6px 12px" }}>
-            {name}{name === "Diogo Pinto" ? " ·" : ""}{name === "Diogo Pinto" && <span style={{ color: "var(--accent)", marginLeft: 4 }}>{t("eu", "me")}</span>}
+        {project.team!.map((name, i) => (
+          <span key={i} className="tag" style={{ fontSize: 12, padding: "6px 12px" }}>
+            <Editavel campo={["team", i]} valor={name} vazio="nome" />{name === "Diogo Pinto" ? " ·" : ""}{name === "Diogo Pinto" && <span style={{ color: "var(--accent)", marginLeft: 4 }}>{t("eu", "me")}</span>}
+            <BotaoRemover item={["team", i]} title="remover pessoa" />
           </span>
         ))}
+        <BotaoAdicionar lista={["team"]}>pessoa</BotaoAdicionar>
       </div>
     </SectionShell>
   );

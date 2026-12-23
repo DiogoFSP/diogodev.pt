@@ -38,6 +38,12 @@ export function LangProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// força um idioma dentro da pré-visualização do admin, sem mudar o do site
+export function LangFixo({ lang, children }: { lang: Lang; children: ReactNode }) {
+  const t = (pt: string, en: string) => (lang === "en" ? en : pt);
+  return <LangContext.Provider value={{ lang, setLang: () => {}, t }}>{children}</LangContext.Provider>;
+}
+
 export function useLang() {
   return useContext(LangContext);
 }

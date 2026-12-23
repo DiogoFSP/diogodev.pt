@@ -12,6 +12,10 @@ describe("isSafeInternalPath", () => {
     expect(isSafeInternalPath("//exemplo-mau.pt/x")).toBe(false);
   });
 
+  it("recusa /\\dominio, que o browser normaliza para //dominio", () => {
+    expect(isSafeInternalPath("/\\exemplo-mau.pt")).toBe(false);
+  });
+
   it("recusa o que não começa por barra", () => {
     expect(isSafeInternalPath("https://exemplo.pt")).toBe(false);
     expect(isSafeInternalPath("javascript:alert(1)")).toBe(false);
