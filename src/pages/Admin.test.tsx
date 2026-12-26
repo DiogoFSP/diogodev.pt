@@ -29,7 +29,7 @@ async function entrar() {
 }
 
 beforeEach(() => {
-  bd = criarSupabase({ projects: lista(), settings: [], messages: [{ id: 1, name: "A", created_at: "2026-01-01" }] }, { user: "diogo" });
+  bd = criarSupabase({ projects: lista(), settings: [], messages: [{ id: 1, name: "A", email: "a@test.pt", subject: "Teste", message: "corpo", created_at: "2026-01-01", read: false }] }, { user: "diogo" });
 });
 
 describe("sessão", () => {
@@ -539,5 +539,14 @@ describe("outras áreas do admin", () => {
     bd.falhas.add("select:page_views");
     clicar("atualizar");
     expect(await screen.findByText(/Sem acesso às visitas/)).toBeVisible();
+  });
+
+  it("abre o inbox e lê uma mensagem", async () => {
+    clicar("mensagens");
+    expect(await screen.findByText("1 mensagem")).toBeVisible();
+    fireEvent.click(screen.getByText("A"));
+    await waitFor(() => expect(bd.tabelas.messages[0].read).toBe(true));
+    expect(screen.getByText("corpo")).toBeVisible();
+    expect(screen.getByText("Teste")).toBeVisible();
   });
 });

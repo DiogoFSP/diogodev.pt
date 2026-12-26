@@ -60,6 +60,19 @@ describe("sem base de dados (localStorage)", () => {
     expect((await loja.fetchMessages()).map((m) => [m.name, m.read])).toEqual([["B", false], ["A", false]]);
   });
 
+  it("marca como lida, desmarca e apaga mensagens", async () => {
+    await loja.addMessage({ name: "A", email: "a@a.pt", subject: "1", message: "x" });
+    const msgs = await loja.fetchMessages();
+    const id = msgs[0].id;
+    expect(msgs[0].read).toBe(false);
+    await loja.markMessageRead(id);
+    expect((await loja.fetchMessages())[0].read).toBe(true);
+    await loja.markMessageRead(id, false);
+    expect((await loja.fetchMessages())[0].read).toBe(false);
+    await loja.deleteMessage(id);
+    expect(await loja.fetchMessages()).toEqual([]);
+  });
+
   it("não há estatísticas, uploads nem confirmações", async () => {
     await loja.recordPageView("/");
     loja.sendConfirmation({ email: "a@a.pt", message: "x" });
@@ -102,8 +115,18 @@ describe("com Supabase", () => {
     expect(bd.tabelas.settings).toEqual([]);
   });
 
+  it("marca e apaga mensagens na base de dados", async () => {
+    bd.tabelas.messages = [{ id: 1, name: "A", email: "a@a.pt", subject: "s", message: "m", read: false }];
+    await loja.markMessageRead(1);
+    expect(bd.tabelas.messages[0].read).toBe(true);
+    await loja.markMessageRead(1, false);
+    expect(bd.tabelas.messages[0].read).toBe(false);
+    await loja.deleteMessage(1);
+    expect(bd.tabelas.messages).toHaveLength(0);
+  });
+
   it("uma recusa da base de dados chega a quem chamou", async () => {
-    ["upsert:projects", "delete:projects", "upsert:settings", "delete:settings", "select:messages", "insert:messages", "select:page_views", "upload"].forEach((f) => bd.falhas.add(f));
+    ["upsert:projects", "delete:projects", "upsert:settings", "delete:settings", "select:messages", "insert:messages", "update:messages", "delete:messages", "select:page_views", "upload"].forEach((f) => bd.falhas.add(f));
     await expect(loja.upsertProject(projeto({ id: "x" }))).rejects.toThrow("recusado");
     await expect(loja.saveProjectOrder([])).rejects.toThrow("recusado");
     await expect(loja.deleteProject("guia")).rejects.toThrow("recusado");
@@ -111,6 +134,8 @@ describe("com Supabase", () => {
     await expect(loja.setSetting("cor", null)).rejects.toThrow("recusado");
     await expect(loja.fetchMessages()).rejects.toThrow("recusado");
     await expect(loja.addMessage({ name: "", email: "", subject: "", message: "" })).rejects.toThrow("recusado");
+    await expect(loja.markMessageRead(1)).rejects.toThrow("recusado");
+    await expect(loja.deleteMessage(1)).rejects.toThrow("recusado");
     await expect(loja.fetchPageViews(7)).rejects.toThrow("recusado");
     await expect(loja.fetchTotalViews()).rejects.toThrow("recusado");
     await expect(loja.uploadThumb(new File([], "a.png"), "a")).rejects.toThrow("bucket fechado");

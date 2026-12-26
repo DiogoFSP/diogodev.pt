@@ -26,6 +26,7 @@ export function criarSupabase(tabelas: Record<string, Linha[]> = {}, sessaoInici
       if (falhas.has(`${op}:${tabela}`)) return { data: null, error: new Error("recusado"), count: null };
       const passa = (l: Linha) => filtros.every((f) => f(l));
       if (op === "delete") tabelas[tabela] = linhas(tabela).filter((l) => !passa(l));
+      if (op === "update") for (const l of linhas(tabela)) { if (passa(l)) Object.assign(l, valores[0]); }
       if (op === "insert") linhas(tabela).push(...valores);
       if (op === "upsert") {
         for (const v of valores) {
@@ -56,6 +57,7 @@ export function criarSupabase(tabelas: Record<string, Linha[]> = {}, sessaoInici
       maybeSingle: () => { unico = true; return cadeia; },
       insert: escrever("insert"),
       upsert: escrever("upsert"),
+      update: escrever("update"),
       delete: () => { op = "delete"; return cadeia; },
       then: (ok: (r: unknown) => unknown, ko: (e: unknown) => unknown) => Promise.resolve().then(executar).then(ok, ko),
     };
