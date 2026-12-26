@@ -383,6 +383,26 @@ export async function addMessage(m: { name: string; email: string; subject: stri
   saveLocalMessages(inbox);
 }
 
+export async function markMessageRead(id: number, read = true): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from("messages").update({ read }).eq("id", id);
+    if (error) throw error;
+    return;
+  }
+  const inbox = loadLocalMessages();
+  const msg = inbox.find((m) => m.id === id);
+  if (msg) { msg.read = read; saveLocalMessages(inbox); }
+}
+
+export async function deleteMessage(id: number): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from("messages").delete().eq("id", id);
+    if (error) throw error;
+    return;
+  }
+  saveLocalMessages(loadLocalMessages().filter((m) => m.id !== id));
+}
+
 // pede o email de confirmação ao visitante; nunca falha para quem chama
 // (a confirmação é um extra — o formulário não pode partir por causa dela)
 export function sendConfirmation(payload: { email: string; message: string }): void {

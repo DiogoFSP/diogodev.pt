@@ -15,9 +15,11 @@ import { type Lang } from "../lang";
 import { useTitulo } from "../seo";
 import {
   deleteProject as deleteProjectRemote,
+  deleteMessage,
   fetchMessages,
   fetchPageViews,
   fetchTotalViews,
+  markMessageRead,
   saveProjectOrder,
   setSetting,
   type PageView,
@@ -35,7 +37,7 @@ import { supabase, supabaseConfigured } from "../supabase";
 // Admin: projetos via projectsStore; auth Supabase quando configurado,
 // senão fallback local. As mensagens são lidas por email; aqui só contam.
 
-type View = "list" | "edit" | "new" | "cv" | "percurso" | "sobre" | "stats";
+type View = "list" | "edit" | "new" | "cv" | "percurso" | "sobre" | "stats" | "mensagens";
 
 // ---------- login ----------
 // fallback local: hash SHA-256 das credenciais do .env.local
@@ -167,8 +169,9 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const [messages, setMessages] = useState<Message[]>([]);
 
   usePausarAtualizacoes(view === "edit" || view === "new", "editor do admin aberto");
+  const unreadCount = messages.filter((m) => !m.read).length;
 
-  // as mensagens são lidas por email; aqui servem só de contador
+  // carrega as mensagens (inbox do admin + contagem na sidebar)
   const loadMessages = useCallback(() => {
     fetchMessages().then(setMessages).catch(() => {});
   }, []);
@@ -296,7 +299,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
             <Logo size={22} />
           </Link>
           <span className="hide-sm" style={{ fontSize: 12, color: "var(--fg-4)" }}>
-            admin / {view === "list" ? "projetos" : view === "new" ? "novo projeto" : view === "cv" ? "cv" : view === "percurso" ? "percurso" : view === "sobre" ? "sobre" : view === "stats" ? "estatísticas" : `a editar · ${editing?.slug}`}
+            admin / {view === "list" ? "projetos" : view === "new" ? "novo projeto" : view === "cv" ? "cv" : view === "percurso" ? "percurso" : view === "sobre" ? "sobre" : view === "stats" ? "estatísticas" : view === "mensagens" ? "mensagens" : `a editar · ${editing?.slug}`}
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -318,6 +321,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
         {/* sidebar */}
         <aside className="admin-side">
           <SidebarItem icon="layers" label="projetos" count={projects.length} active={view === "list" || view === "edit" || view === "new"} onClick={() => setView("list")} />
+          <SidebarItem icon="mail" label="mensagens" count={unreadCount || undefined} active={view === "mensagens"} onClick={() => setView("mensagens")} highlight={unreadCount > 0} />
           <SidebarItem icon="download" label="cv" active={view === "cv"} onClick={() => setView("cv")} />
           <SidebarItem icon="clock" label="percurso" active={view === "percurso"} onClick={() => setView("percurso")} />
           <SidebarItem icon="edit" label="sobre" active={view === "sobre"} onClick={() => setView("sobre")} />
@@ -334,6 +338,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
           {(view === "edit" || view === "new") && (
             <EditView project={editing} onSave={save} onCancel={() => setView("list")} isNew={view === "new"} previewInicial={abrirPreview} />
           )}
+          {view === "mensagens" && <MessagesView messages={messages} onRefresh={loadMessages} />}
           {view === "cv" && <CvView />}
           {view === "percurso" && <PercursoView />}
           {view === "sobre" && <SobreView />}
@@ -344,6 +349,152 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
       {toast && (
         <div style={{ position: "absolute", zIndex: 320, bottom: 28, left: "50%", transform: "translateX(-50%)", background: "var(--bg-2)", border: "1px solid var(--line-strong)", borderRadius: "var(--r-md)", padding: "10px 16px", display: "flex", alignItems: "center", gap: 10, boxShadow: "0 12px 32px rgba(0,0,0,0.5)", animation: "fadeUp 220ms var(--ease-out)", fontSize: 13 }}>
           <Icon name="check" size={14} style={{ color: "var(--success)" }} /> {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- mensagens ----------
+
+function MessagesView({ messages, onRefresh }: { messages: Message[]; onRefresh: () => void }) {
+  const [selected, setSelected] = useState<Message | null>(null);
+  const [busy, setBusy] = useState(false);
+  const unread = messages.filter((m) => !m.read).length;
+
+  const open = async (m: Message) => {
+    setSelected(m);
+    if (!m.read) {
+      try {
+        await markMessageRead(m.id);
+        onRefresh();
+      } catch { /* silêncio */ }
+    }
+  };
+
+  const remove = async (m: Message) => {
+    if (!confirm(`Eliminar a mensagem de "${m.name}"?`)) return;
+    setBusy(true);
+    try {
+      await deleteMessage(m.id);
+      if (selected?.id === m.id) setSelected(null);
+      onRefresh();
+    } catch { /* silêncio */ }
+    setBusy(false);
+  };
+
+  const toggleRead = async (m: Message) => {
+    setBusy(true);
+    try {
+      await markMessageRead(m.id, !m.read);
+      onRefresh();
+    } catch { /* silêncio */ }
+    setBusy(false);
+  };
+
+  if (selected) {
+    const d = new Date(selected.date);
+    return (
+      <div style={{ maxWidth: 720 }}>
+        <button onClick={() => setSelected(null)} className="mono" style={{ background: "none", border: 0, color: "var(--fg-3)", cursor: "pointer", fontSize: 12, padding: 0, display: "flex", alignItems: "center", gap: 6, marginBottom: 20 }}>
+          <Icon name="chevronLeft" size={12} /> todas as mensagens
+        </button>
+        <div style={{ background: "var(--bg-1)", border: "1px solid var(--line)", borderRadius: "var(--r-lg)", padding: 28, display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 400, letterSpacing: "-0.02em" }}>{selected.subject}</h2>
+              <div className="mono" style={{ fontSize: 12, color: "var(--fg-3)", marginTop: 6 }}>
+                {selected.name} · <a href={`mailto:${selected.email}`} style={{ color: "var(--accent)", textDecoration: "none" }}>{selected.email}</a>
+              </div>
+              <div className="mono" style={{ fontSize: 11, color: "var(--fg-4)", marginTop: 4 }}>
+                {d.toLocaleDateString("pt-PT", { day: "2-digit", month: "long", year: "numeric" })} às {d.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })}
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+              <a className="btn btn-ghost mono" style={{ fontSize: 11, textDecoration: "none" }} href={`mailto:${selected.email}?subject=Re: ${encodeURIComponent(selected.subject)}`}>
+                <Icon name="arrowRight" size={12} /> responder
+              </a>
+              <button className="btn btn-ghost mono" style={{ fontSize: 11 }} onClick={() => toggleRead(selected)} disabled={busy}>
+                {selected.read ? "marcar como não lida" : "marcar como lida"}
+              </button>
+              <button className="btn btn-ghost mono" style={{ fontSize: 11 }} onClick={() => remove(selected)} disabled={busy}>
+                <Icon name="trash" size={12} />
+              </button>
+            </div>
+          </div>
+          <div style={{ borderTop: "1px solid var(--line)", paddingTop: 16, fontSize: 14, lineHeight: 1.7, color: "var(--fg-2)", whiteSpace: "pre-wrap" }}>
+            {selected.message}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ maxWidth: 720 }}>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
+        <div>
+          <div className="mono" style={{ fontSize: 11, color: "var(--fg-4)", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 8 }}>/mensagens</div>
+          <h2 style={{ margin: 0, fontSize: 28, fontWeight: 400, letterSpacing: "-0.02em" }}>
+            {messages.length} mensage{messages.length === 1 ? "m" : "ns"}
+            {unread > 0 && <span style={{ color: "var(--accent)", fontSize: 16, marginLeft: 12 }}>· {unread} por ler</span>}
+          </h2>
+        </div>
+        <button className="btn btn-ghost mono" style={{ fontSize: 11 }} onClick={onRefresh}>
+          atualizar
+        </button>
+      </div>
+
+      {messages.length === 0 ? (
+        <div style={{ background: "var(--bg-1)", border: "1px solid var(--line)", borderRadius: "var(--r-lg)", padding: 60, textAlign: "center", color: "var(--fg-3)" }}>
+          <div style={{ fontSize: 14 }}>Ainda não há mensagens.</div>
+        </div>
+      ) : (
+        <div style={{ background: "var(--bg-1)", border: "1px solid var(--line)", borderRadius: "var(--r-lg)", overflow: "hidden" }}>
+          {messages.map((m, i) => {
+            const d = new Date(m.date);
+            return (
+              <div
+                key={m.id}
+                onClick={() => open(m)}
+                style={{
+                  padding: "16px 20px",
+                  borderBottom: i < messages.length - 1 ? "1px solid var(--line)" : "none",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 14,
+                  background: "transparent",
+                  transition: "background 120ms var(--ease-out)",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg-2)")}
+                onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+              >
+                <span style={{ width: 8, height: 8, borderRadius: 999, background: m.read ? "transparent" : "var(--accent)", border: m.read ? "1px solid var(--line)" : "none", flexShrink: 0 }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                    <span style={{ fontSize: 14, fontWeight: m.read ? 400 : 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</span>
+                    <span className="mono" style={{ fontSize: 11, color: "var(--fg-4)", flexShrink: 0 }}>
+                      {d.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" })}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: m.read ? 400 : 500, color: "var(--fg-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.subject}</div>
+                  <div className="mono" style={{ fontSize: 11, color: "var(--fg-4)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.message}</div>
+                </div>
+                <button
+                  className="btn btn-icon"
+                  onClick={(e) => { e.stopPropagation(); remove(m); }}
+                  title="eliminar"
+                  style={{ opacity: 0.4, flexShrink: 0 }}
+                  onMouseEnter={(e) => { e.currentTarget.style.opacity = "1"; e.currentTarget.style.color = "var(--danger)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.opacity = "0.4"; e.currentTarget.style.color = "var(--fg)"; }}
+                  disabled={busy}
+                >
+                  <Icon name="trash" size={13} />
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
